@@ -1,267 +1,272 @@
-/* ═══════════════════════════════════════════════
-   יסמין תקשורת — Shared JavaScript
-   ═══════════════════════════════════════════════ */
+/* Yasmin Communications — shared JS (redesign 2026) */
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-// ─── MOBILE MENU TOGGLE ───
-function toggleMobileMenu() {
-  if (window.innerWidth <= 900) {
-    document.getElementById('navLinks').classList.toggle('active');
-    document.querySelector('.hamburger').classList.toggle('active');
-  }
-}
+  // Mobile nav
+  window.toggleMobileMenu = function () {
+    const links = $("#navLinks");
+    const btn = $(".nav-toggle");
+    if (!links) return;
+    const open = !links.classList.contains("open");
+    links.classList.toggle("open", open);
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  $$("#navLinks a").forEach((a) =>
+    a.addEventListener("click", () => {
+      if (window.innerWidth < 960) window.toggleMobileMenu();
+    })
+  );
 
-// ─── PRELOADER ───
-const preloader = document.getElementById('preloader');
-const hideLoader = () => {
-  if (preloader) {
-    preloader.style.opacity = '0';
-    setTimeout(() => { preloader.style.display = 'none'; }, 800);
-  }
-};
-window.addEventListener('load', hideLoader);
-setTimeout(hideLoader, 2500);
-
-// ─── CUSTOM CURSOR ───
-const dot = document.querySelector('.cursor-dot');
-const outline = document.querySelector('.cursor-outline');
-if (dot && outline) {
-  window.addEventListener('mousemove', (e) => {
-    dot.style.left = e.clientX + 'px';
-    dot.style.top = e.clientY + 'px';
-    outline.style.left = e.clientX + 'px';
-    outline.style.top = e.clientY + 'px';
-  });
-}
-
-// ─── PROGRESS BAR & BACK TO TOP & HEADER SHRINK ───
-function handleScroll() {
-  let scrolled = 0;
-  const openModal = document.querySelector('.modal.open');
-
-  if (openModal && openModal.id !== 'videoModal') {
-    let height = openModal.scrollHeight - openModal.clientHeight;
-    if (height > 0) scrolled = (openModal.scrollTop / height) * 100;
-  } else {
-    let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-    let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    if (height > 0) scrolled = (winScroll / height) * 100;
-
-    // Header shrink
-    const header = document.querySelector('header');
-    if (header) {
-      if (winScroll > 50) { header.style.padding = '5px 0'; }
-      else { header.style.padding = '15px 0'; }
-    }
-
-    // Back to top button
-    const backToTop = document.querySelector('.back-to-top');
-    if (backToTop) {
-      if (winScroll > 500) { backToTop.classList.add('visible'); }
-      else { backToTop.classList.remove('visible'); }
-    }
+  // Hero stills slideshow
+  const slides = $$(".hero-slides img");
+  if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let i = 0;
+    setInterval(() => {
+      slides[i].classList.remove("is-active");
+      i = (i + 1) % slides.length;
+      slides[i].classList.add("is-active");
+    }, 7000);
   }
 
-  const bar = document.getElementById("myBar");
-  if (bar) bar.style.width = scrolled + "%";
-}
+  // Optional muted YouTube loop on desktop only (after idle, not on mobile)
+  const videoWrap = $("#heroVideo");
+  const heroVideoId = videoWrap && videoWrap.dataset.video;
+  const canAutoplayVideo =
+    heroVideoId &&
+    window.matchMedia("(min-width: 900px)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !window.matchMedia("(prefers-reduced-data: reduce)").matches;
 
-window.addEventListener('scroll', handleScroll);
-document.querySelectorAll('.modal').forEach(m => m.addEventListener('scroll', handleScroll));
-
-// ─── FADE IN ANIMATIONS (Intersection Observer) ───
-const observerOptions = { threshold: 0.1 };
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-
-      // Run counters if present
-      if (entry.target.classList.contains('counters-section') && !window._hasCounted) {
-        runCounters();
-        window._hasCounted = true;
-      }
-    }
-  });
-}, observerOptions);
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.fade-in, .counters-section').forEach(el => observer.observe(el));
-});
-
-// ─── COUNTERS ───
-window._hasCounted = false;
-function runCounters() {
-  const counters = document.querySelectorAll('.counter');
-  counters.forEach(counter => {
-    const updateCount = () => {
-      const target = +counter.getAttribute('data-target');
-      const count = +counter.innerText;
-      const speed = target / 100;
-      if (count < target) {
-        counter.innerText = Math.ceil(count + speed);
-        setTimeout(updateCount, 20);
-      } else {
-        counter.innerText = target + counter.getAttribute('data-suffix');
-      }
+  if (canAutoplayVideo) {
+    const loadHero = () => {
+      if (videoWrap.dataset.loaded) return;
+      videoWrap.dataset.loaded = "1";
+      const id = heroVideoId;
+      const src =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(id) +
+        "?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=" +
+        encodeURIComponent(id) +
+        "&enablejsapi=0&showinfo=0";
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = "רקע וידאו";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.setAttribute("tabindex", "-1");
+      videoWrap.appendChild(iframe);
+      iframe.addEventListener("load", () => videoWrap.classList.add("is-ready"));
     };
-    updateCount();
-  });
-}
-
-// ─── VIDEO FILTERING ───
-function filterVideos(category, e) {
-  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-  if (e && e.target) e.target.classList.add('active');
-
-  const items = document.querySelectorAll('.video-item');
-  items.forEach(item => {
-    item.style.opacity = '0';
-    setTimeout(() => {
-      if (category === 'all' || item.classList.contains(category)) {
-        item.classList.remove('hide');
-        setTimeout(() => { item.style.opacity = '1'; }, 50);
-      } else {
-        item.classList.add('hide');
-      }
-    }, 300);
-  });
-}
-
-// ─── MODALS ───
-function playVideo(id) {
-  const iframe = document.getElementById('videoIframe');
-  if (iframe) {
-    iframe.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&rel=0";
-    document.getElementById('videoModal').classList.add('open');
-    document.body.classList.add('no-scroll');
-    handleScroll();
+    if ("requestIdleCallback" in window) requestIdleCallback(loadHero, { timeout: 2500 });
+    else setTimeout(loadHero, 1200);
   }
-}
 
-function openModal(modalId) {
-  const modal = document.getElementById(modalId);
+  // Fade-in
+  const fadeEls = $$(".fade-in");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    fadeEls.forEach((el) => io.observe(el));
+  } else {
+    fadeEls.forEach((el) => el.classList.add("visible"));
+  }
+
+  // Counters
+  const counters = $$(".counter");
+  if (counters.length) {
+    const run = () => {
+      counters.forEach((el) => {
+        const target = +el.dataset.target;
+        const suffix = el.dataset.suffix || "";
+        const start = performance.now();
+        const dur = 900;
+        const tick = (t) => {
+          const p = Math.min(1, (t - start) / dur);
+          el.textContent = Math.round(target * p) + (p === 1 ? suffix : "");
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          run();
+          io.disconnect();
+        }
+      });
+      const sec = $(".stats") || counters[0];
+      io.observe(sec);
+    } else run();
+  }
+
+  // Portfolio filter
+  window.filterVideos = function (category, ev) {
+    $$(".filter-btn").forEach((b) => b.classList.remove("active"));
+    if (ev && ev.currentTarget) ev.currentTarget.classList.add("active");
+    $$(".video-item").forEach((item) => {
+      const show = category === "all" || item.classList.contains(category);
+      item.classList.toggle("hide", !show);
+    });
+  };
+
+  // Video modal
+  window.playVideo = function (id) {
+    const iframe = $("#videoIframe");
+    const modal = $("#videoModal");
+    if (!iframe || !modal) return;
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    modal.classList.add("open");
+    document.body.classList.add("no-scroll");
+  };
+  window.closeModal = function () {
+    const iframe = $("#videoIframe");
+    const modal = $("#videoModal");
+    if (iframe) iframe.src = "";
+    if (modal) modal.classList.remove("open");
+    document.body.classList.remove("no-scroll");
+  };
+  const modal = $("#videoModal");
   if (modal) {
-    modal.classList.add('open');
-    document.body.classList.add('no-scroll');
-    handleScroll();
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) window.closeModal();
+    });
   }
-}
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") window.closeModal();
+  });
 
-function closeModal() {
-  document.querySelectorAll('.modal').forEach(modal => modal.classList.remove('open'));
-  const iframe = document.getElementById('videoIframe');
-  if (iframe) iframe.src = "";
-  document.body.classList.remove('no-scroll');
-  handleScroll();
-}
-
-// Legacy support for existing onclick handlers
-function openAboutModal() { openModal('aboutModal'); }
-function openStoryModal() { openModal('memoryModal'); }
-
-// ─── ACCESSIBILITY MENU ───
-function toggleAccMenu() {
-  document.getElementById('accMenu').classList.toggle('open');
-}
-
-// ─── TYPING EFFECT ───
-function initTypingEffect(elementId, words) {
-  let wordIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-  const typedTextSpan = document.getElementById(elementId);
-  if (!typedTextSpan) return;
-
-  function typeEffect() {
-    const currentWord = words[wordIndex];
-    if (isDeleting) {
-      typedTextSpan.textContent = currentWord.substring(0, charIndex - 1);
-      charIndex--;
-    } else {
-      typedTextSpan.textContent = currentWord.substring(0, charIndex + 1);
-      charIndex++;
-    }
-
-    let typeSpeed = isDeleting ? 50 : 100;
-
-    if (!isDeleting && charIndex === currentWord.length) {
-      typeSpeed = 2000;
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      wordIndex = (wordIndex + 1) % words.length;
-      typeSpeed = 500;
-    }
-    setTimeout(typeEffect, typeSpeed);
-  }
-  setTimeout(typeEffect, 1000);
-}
-
-// ─── FAQ ACCORDION ───
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.faq-question').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.closest('.faq-item');
-      const isOpen = item.classList.contains('open');
-      // Close all others
-      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      // Toggle current
-      if (!isOpen) item.classList.add('open');
+  // FAQ
+  $$(".faq-item button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      const was = item.classList.contains("open");
+      $$(".faq-item").forEach((i) => i.classList.remove("open"));
+      if (!was) item.classList.add("open");
     });
   });
-});
 
-// ─── CONTACT FORM (EmailJS) ───
-function initContactForm(formId) {
-  const form = document.getElementById(formId);
-  if (!form) return;
+  // Accessibility
+  window.toggleAccMenu = function () {
+    const m = $("#accMenu");
+    if (m) m.classList.toggle("open");
+  };
+  window.accGray = function () {
+    document.body.classList.toggle("acc-gray");
+  };
+  window.accLarge = function () {
+    document.body.classList.toggle("acc-large");
+  };
+  window.accReset = function () {
+    document.body.classList.remove("acc-gray", "acc-large");
+  };
 
-  form.addEventListener("submit", function(event) {
-    event.preventDefault();
-    const formData = new FormData(form);
+  // Back to top
+  const topBtn = $(".back-to-top");
+  const onScroll = () => {
+    if (!topBtn) return;
+    topBtn.classList.toggle("visible", window.scrollY > 500);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  if (topBtn) topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    // EmailJS integration
-    if (typeof emailjs !== 'undefined') {
-      emailjs.sendForm('service_yasmin', 'template_yasmin', form)
-        .then(() => {
-          showFormSuccess(form);
-        }, (error) => {
-          alert("אופס, משהו השתבש בשליחה. נסו שוב או שלחו לי וואטסאפ!");
-        });
-    } else {
-      // Fallback: mailto
-      const name = formData.get('name') || '';
-      const phone = formData.get('phone') || '';
-      const message = formData.get('message') || '';
-      window.location.href = `mailto:talsigronuzan@gmail.com?subject=פנייה מהאתר - ${name}&body=שם: ${name}%0Aטלפון: ${phone}%0A%0A${message}`;
-      showFormSuccess(form);
-    }
+  // YouTube thumb fallback if maxres is missing
+  $$("img[data-yt]").forEach((img) => {
+    img.addEventListener("error", () => {
+      const id = img.dataset.yt;
+      if (id && !img.dataset.fallback) {
+        img.dataset.fallback = "1";
+        img.src = "https://img.youtube.com/vi/" + id + "/hqdefault.jpg";
+      }
+    });
   });
-}
 
-function showFormSuccess(form) {
-  form.style.display = "none";
-  const successMsg = document.getElementById("formSuccessMessage");
-  if (successMsg) {
-    successMsg.style.display = "block";
-    setTimeout(() => successMsg.style.opacity = "1", 50);
-  }
-}
+  // Contact form: WhatsApp (reliable) + FormSubmit email option
+  window.initContactForm = function (formId) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const status = $("#formStatus");
+    const setStatus = (type, msg) => {
+      if (!status) return;
+      status.className = "form-status " + type;
+      status.textContent = msg;
+    };
 
-// ─── SHARE BUTTON ───
-const shareBtn = document.getElementById('shareBtn');
-if (shareBtn) {
-  shareBtn.addEventListener('click', () => {
-    if (navigator.share) {
-      navigator.share({
-        title: 'טל סיגרון | יסמין תקשורת',
-        url: 'https://talsigron.co.il/'
+    const payload = () => {
+      const data = new FormData(form);
+      return {
+        name: (data.get("name") || "").toString().trim(),
+        phone: (data.get("phone") || "").toString().trim(),
+        message: (data.get("message") || "").toString().trim(),
+      };
+    };
+
+    const waBtn = form.querySelector("[data-send='whatsapp']");
+    if (waBtn) {
+      waBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        const p = payload();
+        const text = `היי טל, הפנייה מהאתר:%0Aשם: ${encodeURIComponent(p.name)}%0Aטלפון: ${encodeURIComponent(p.phone)}%0A%0A${encodeURIComponent(p.message)}`;
+        window.open("https://wa.me/972504226622?text=" + text, "_blank", "noopener");
+        setStatus("ok", "פתחנו עבורכם וואטסאפ עם הפרטים. אם החלון נחסם, השתמשו בכפתור הוואטסאפ הקבוע.");
       });
     }
-  });
-}
 
-// ─── ARTICLE MODALS (for articles page) ───
-function openArticle(index) {
-  openModal('articleModal' + index);
-}
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const p = payload();
+      const submitBtn = form.querySelector("[type='submit']");
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/talsigronuzan@gmail.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            name: p.name,
+            phone: p.phone,
+            message: p.message,
+            _subject: "פנייה חדשה מהאתר — יסמין תקשורת",
+            _template: "table",
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && (json.success === "true" || json.success === true)) {
+          setStatus("ok", "ההודעה נשלחה. אחזור אליכם בהקדם.");
+          form.reset();
+        } else if (res.ok) {
+          setStatus(
+            "ok",
+            "אם זו הפנייה הראשונה מהשרת הזה, ייתכן שתתקבל אצל טל הודעת אישור במייל. בינתיים אפשר גם לשלוח בוואטסאפ."
+          );
+        } else {
+          throw new Error("bad status");
+        }
+      } catch (err) {
+        const subject = encodeURIComponent("פנייה מהאתר — " + p.name);
+        const body = encodeURIComponent("שם: " + p.name + "\nטלפון: " + p.phone + "\n\n" + p.message);
+        setStatus(
+          "err",
+          "לא הצלחנו לשלוח דרך השרת. אפשר לשלוח בוואטסאפ, או לפתוח מייל ידנית."
+        );
+        window.location.href = "mailto:talsigronuzan@gmail.com?subject=" + subject + "&body=" + body;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if ($("#contactForm")) window.initContactForm("contactForm");
+  });
+})();
