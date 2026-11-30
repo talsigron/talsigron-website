@@ -14,26 +14,24 @@
   <meta property="og:image" content="https://talsigron.co.il/tal-cover.png">
   <meta property="og:url" content="https://talsigron.co.il/article-slog.html">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#050505">
+  <meta name="theme-color" content="#f3eee6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261130">
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261130v2">
   
 </head>
-<body>
+<body class="page-inner">
 <a class="skip-link" href="#main">דלגו לתוכן</a>
 <header class="site-header">
   <div class="container nav">
     <a class="brand" href="index.html">
-      <img src="tal-logo.png" width="40" height="40" alt="לוגו יסמין תקשורת">
-      <span class="brand-name">יסמין תקשורת</span>
+      <span class="brand-name">יסמין <span>תקשורת</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="תפריט" onclick="toggleMobileMenu()">
       <span></span><span></span><span></span>
     </button>
     <nav class="nav-links" id="navLinks"><a href="index.html">בית</a><a href="about.html">הסיפור</a><a href="services.html">שירותים</a><a href="work.html">עבודות</a><a href="magazine.html" aria-current="page">מגזין</a><a href="contact.html">צור קשר</a></nav>
-    <a class="header-cta" href="contact.html">בואו נדבר</a>
   </div>
 </header>
 <main id="main">
@@ -52,21 +50,39 @@
 </main>
 <section class="cta-band">
   <div class="container">
+    <p class="eyebrow">הצעד הבא</p>
     <h2>יש לכם סיפור שצריך לספר?</h2>
     <p>אני כאן כדי לעזור לכם למצוא את הפריים הנכון.</p>
-    <div class="btn-row" style="justify-content:center">
+    <div class="btn-row">
       <a class="btn btn-gold" href="contact.html">צור קשר</a>
-      <a class="btn btn-wa" href="https://wa.me/972504226622?text=היי טל, הגעתי דרך האתר ואשמח להתייעץ איתך..." target="_blank" rel="noopener">וואטסאפ</a>
+      <a class="btn btn-ghost" href="https://wa.me/972504226622?text=היי טל, הגעתי דרך האתר ואשמח להתייעץ איתך..." target="_blank" rel="noopener">וואטסאפ</a>
     </div>
   </div>
 </section>
 <footer class="site-footer">
-  <div class="container">
-    <p>© 2026 יסמין תקשורת — טל סיגרון | כל הזכויות שמורות</p>
-    <p>
-      <a href="privacy.html">מדיניות פרטיות</a>
-      <a href="accessibility.html">הצהרת נגישות</a>
-    </p>
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand">יסמין תקשורת</div>
+      <p>הפקת וידאו, צילום וסטילס, ועריכה — לנגב ולדרום. טל סיגרון.</p>
+    </div>
+    <nav aria-label="ניווט באתר">
+      <a href="index.html">בית</a>
+      <a href="about.html">הסיפור</a>
+      <a href="services.html">שירותים</a>
+      <a href="work.html">עבודות</a>
+      <a href="magazine.html">מגזין</a>
+      <a href="contact.html">צור קשר</a>
+    </nav>
+    <div>
+      <p><a href="tel:0504226622">050-4226622</a></p>
+      <p><a href="mailto:talsigronuzan@gmail.com">talsigronuzan@gmail.com</a></p>
+      <p><a href="https://wa.me/972504226622" target="_blank" rel="noopener">וואטסאפ</a></p>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <span>© 2026 יסמין תקשורת — טל סיגרון</span>
+    <a href="privacy.html">מדיניות פרטיות</a>
+    <a href="accessibility.html">הצהרת נגישות</a>
   </div>
 </footer>
 <a class="whatsapp-fab" href="https://wa.me/972504226622?text=היי טל, הגעתי דרך האתר ואשמח להתייעץ איתך..." target="_blank" rel="noopener" aria-label="וואטסאפ">
@@ -83,6 +99,6 @@
   <button class="modal-close" type="button" onclick="closeModal()" aria-label="סגירה">×</button>
   <div class="video-container"><iframe id="videoIframe" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="נגן יוטיוב"></iframe></div>
 </div>
-<script src="js/main.js?v=20261130"></script>
+<script src="js/main.js?v=20261130v2"></script>
 </body>
 </html>
