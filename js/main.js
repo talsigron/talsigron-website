@@ -97,7 +97,8 @@
       }
     }
 
-    const revealEls = $$(".work-tile, .service-row, .value-item, .stat, .article-card, .figure-row, .tl-item, .page-hero, .section-head, .story-split, .cta-band");
+    const revealSelector = ".work-tile, .service-row, .value-item, .stat, .article-card, .figure-row, .tl-item, .page-hero, .section-head, .story-split, .cta-band";
+    const revealEls = $$(revealSelector).filter((el) => !el.parentElement || !el.parentElement.closest(revealSelector));
     revealEls.forEach((el, i) => {
       gsap.from(el, {
         y: isDesktop ? 42 : 20,
