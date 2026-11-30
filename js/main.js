@@ -18,47 +18,58 @@
     })
   );
 
-  // Hero stills slideshow
-  const slides = $$(".hero-slides img");
-  if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // Sticky header treatment on scroll
+  const header = $(".site-header");
+  if (header) {
+    const onHdr = () => header.classList.toggle("is-scrolled", window.scrollY > 16);
+    window.addEventListener("scroll", onHdr, { passive: true });
+    onHdr();
+  }
+
+  // Hero stills (per visible breakpoint)
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDesktop = window.matchMedia("(min-width: 900px)").matches;
+  const visibleSlides = $$(isDesktop ? ".hero-media-desktop .hero-slides img" : ".hero-media-mobile .hero-slides img");
+  if (visibleSlides.length > 1 && !reduceMotion) {
     let i = 0;
     setInterval(() => {
-      slides[i].classList.remove("is-active");
-      i = (i + 1) % slides.length;
-      slides[i].classList.add("is-active");
+      visibleSlides[i].classList.remove("is-active");
+      i = (i + 1) % visibleSlides.length;
+      visibleSlides[i].classList.add("is-active");
     }, 7000);
   }
 
-  // Optional muted YouTube loop on desktop only (after idle, not on mobile)
-  const videoWrap = $("#heroVideo");
-  const heroVideoId = videoWrap && videoWrap.dataset.video;
-  const canAutoplayVideo =
-    heroVideoId &&
-    window.matchMedia("(min-width: 900px)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  // Responsive muted YouTube hero:
+  // landscape 16:9 on desktop, portrait 9:16 on mobile — never swap sources across breakpoints
+  function loadHeroVideo(wrap) {
+    if (!wrap || wrap.dataset.loaded) return;
+    const id = wrap.dataset.video;
+    if (!id) return;
+    wrap.dataset.loaded = "1";
+    const src =
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(id) +
+      "?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=" +
+      encodeURIComponent(id) +
+      "&enablejsapi=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0";
+    const iframe = document.createElement("iframe");
+    iframe.src = src;
+    iframe.title = "רקע וידאו";
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+    iframe.setAttribute("tabindex", "-1");
+    iframe.setAttribute("aria-hidden", "true");
+    wrap.appendChild(iframe);
+    iframe.addEventListener("load", () => wrap.classList.add("is-ready"));
+  }
 
-  if (canAutoplayVideo) {
-    const loadHero = () => {
-      if (videoWrap.dataset.loaded) return;
-      videoWrap.dataset.loaded = "1";
-      const id = heroVideoId;
-      const src =
-        "https://www.youtube-nocookie.com/embed/" +
-        encodeURIComponent(id) +
-        "?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=" +
-        encodeURIComponent(id) +
-        "&enablejsapi=0&showinfo=0";
-      const iframe = document.createElement("iframe");
-      iframe.src = src;
-      iframe.title = "רקע וידאו";
-      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
-      iframe.setAttribute("tabindex", "-1");
-      videoWrap.appendChild(iframe);
-      iframe.addEventListener("load", () => videoWrap.classList.add("is-ready"));
-    };
-    if ("requestIdleCallback" in window) requestIdleCallback(loadHero, { timeout: 2500 });
-    else setTimeout(loadHero, 1200);
+  const reduceData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  // Desktop only: muted looping 16:9 YouTube. Mobile uses portrait stills —
+  // YouTube's mobile embed chrome (end cards / "watch on YouTube") is not reliable as a full-bleed hero.
+  const heroWrap = isDesktop ? $("#heroVideoDesktop") : null;
+  if (heroWrap && !reduceMotion && !reduceData) {
+    const load = () => loadHeroVideo(heroWrap);
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1800 });
+    else setTimeout(load, 500);
   }
 
   // Fade-in
