@@ -27,7 +27,9 @@
     onHdr();
   }
 
-  // Mobile: Ken Burns stills. Desktop: muted autoplay loop (src only on this breakpoint).
+  // Hero: muted autoplay loop at the active breakpoint only, so phones never
+  // download the desktop file. A muted loop still plays under reduced motion.
+  // If iOS blocks autoplay (Low Power Mode), start on first touch or scroll.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isDesktop = window.matchMedia("(min-width: 900px)").matches;
   const reduceData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
@@ -35,32 +37,69 @@
   if (!isDesktop && visibleSlides.length > 1 && !reduceMotion) {
     let i = 0;
     setInterval(() => {
+      if ($("#heroVideoMobile") && $("#heroVideoMobile").classList.contains("is-ready")) return;
       visibleSlides[i].classList.remove("is-active");
       i = (i + 1) % visibleSlides.length;
       visibleSlides[i].classList.add("is-active");
     }, 7000);
   }
 
+  function armHeroGesture(video) {
+    if (video.dataset.gestureArmed) return;
+    video.dataset.gestureArmed = "1";
+    const evs = ["touchstart", "pointerdown", "click", "scroll"];
+    const tryPlay = () => {
+      video.muted = true;
+      video.playsInline = true;
+      const p = video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          video.classList.add("is-ready");
+          evs.forEach((e) => window.removeEventListener(e, tryPlay));
+        }).catch(() => {});
+      }
+    };
+    evs.forEach((e) => window.addEventListener(e, tryPlay, { passive: true }));
+  }
+
   function loadHeroLoop(video) {
     if (!video || video.dataset.loaded || !video.dataset.src) return;
     video.dataset.loaded = "1";
     video.muted = true;
+    video.defaultMuted = true;
     video.playsInline = true;
     video.loop = true;
-    video.preload = "metadata";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.preload = "auto";
     video.addEventListener("error", () => {
       video.removeAttribute("src");
       video.load();
       video.classList.remove("is-ready");
     }, { once: true });
-    video.addEventListener("loadeddata", () => {
-      video.classList.add("is-ready");
-      video.play().catch(() => {});
-    }, { once: true });
+    const attemptPlay = () => {
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          video.classList.add("is-ready");
+        }).catch(() => {
+          armHeroGesture(video);
+        });
+      } else if (!video.paused) {
+        video.classList.add("is-ready");
+      } else {
+        armHeroGesture(video);
+      }
+    };
+    video.addEventListener("loadeddata", attemptPlay, { once: true });
     video.src = video.dataset.src;
     video.load();
   }
-  if (isDesktop && !reduceMotion && !reduceData) loadHeroLoop($("#heroVideoDesktop"));
+  if (!reduceData) {
+    loadHeroLoop(isDesktop ? $("#heroVideoDesktop") : $("#heroVideoMobile"));
+  }
 
   // Gentle scroll decoration only. Normal scrolling — no Lenis, no pins, no scrub.
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;

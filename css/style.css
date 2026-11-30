@@ -387,7 +387,6 @@ html.has-gsap .line-inner { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-slides img.is-active { animation: none; transform: scale(1.03); }
-  .hero-video { opacity: 0 !important; }
   .line-inner, .line.is-in .line-inner { transform: none !important; transition: none !important; }
 }
 
