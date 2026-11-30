@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  // Mobile nav (preview-tile overlay below 980px)
+  // Mobile nav
   window.toggleMobileMenu = function (force) {
     const links = $("#navLinks");
     const btn = $(".nav-toggle");
@@ -27,7 +27,7 @@
     onHdr();
   }
 
-  // Hero stills (mobile Ken Burns). Desktop uses a poster + HTML5 scrub video.
+  // Mobile: Ken Burns stills. Desktop: muted autoplay loop (src only on this breakpoint).
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isDesktop = window.matchMedia("(min-width: 900px)").matches;
   const reduceData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
@@ -41,46 +41,30 @@
     }, 7000);
   }
 
-  // Assign src only on the active breakpoint so phones never download the desktop file.
-  // Desktop: preload metadata, then scroll-scrub currentTime (no long pin).
-  // Mobile: optional short muted loop if video/hero-mobile.mp4 exists; otherwise stills stay.
-  function loadBreakpointVideo(video, { loop, onReady }) {
+  function loadHeroLoop(video) {
     if (!video || video.dataset.loaded || !video.dataset.src) return;
     video.dataset.loaded = "1";
-    const fail = () => {
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = true;
+    video.preload = "metadata";
+    video.addEventListener("error", () => {
       video.removeAttribute("src");
       video.load();
       video.classList.remove("is-ready");
-    };
-    video.preload = "metadata";
-    video.muted = true;
-    video.playsInline = true;
-    video.addEventListener("error", fail, { once: true });
-    video.addEventListener("loadedmetadata", () => {
+    }, { once: true });
+    video.addEventListener("loadeddata", () => {
       video.classList.add("is-ready");
-      if (onReady) onReady(video);
+      video.play().catch(() => {});
     }, { once: true });
     video.src = video.dataset.src;
     video.load();
-    if (loop) {
-      video.loop = true;
-      video.play().catch(() => {});
-    }
   }
-  window.__heroVideo = null;
-  if (!reduceMotion && !reduceData) {
-    if (isDesktop) {
-      window.__heroVideo = $("#heroVideoDesktop");
-    } else {
-      const mv = $("#heroVideoMobile");
-      if (mv && mv.dataset.src) loadBreakpointVideo(mv, { loop: true });
-    }
-  }
+  if (isDesktop && !reduceMotion && !reduceData) loadHeroLoop($("#heroVideoDesktop"));
 
-  // GSAP + ScrollTrigger + Lenis (desktop). Reduced-motion and mobile stay light.
+  // Gentle scroll decoration only. Normal scrolling — no Lenis, no pins, no scrub.
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const gsapOk = !!(window.gsap && typeof window.gsap.to === "function");
-  let lenis = null;
 
   function revealStatic() {
     $$(".fade-in").forEach((el) => el.classList.add("visible"));
@@ -95,85 +79,20 @@
     document.documentElement.classList.add("has-gsap");
     if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
-    if (isDesktop && canHover && typeof window.Lenis === "function") {
-      document.documentElement.classList.add("has-lenis");
-      lenis = new Lenis({
-        duration: 1.15,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        syncTouch: false,
-        orientation: "vertical",
-        gestureOrientation: "vertical",
-      });
-      lenis.on("scroll", () => {
-        if (window.ScrollTrigger) ScrollTrigger.update();
-      });
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-      // dir=rtl safety: if Lenis introduces horizontal overflow, drop it.
-      requestAnimationFrame(() => {
-        if (!lenis) return;
-        const overflowX = document.documentElement.scrollWidth - window.innerWidth;
-        if (overflowX > 40) {
-          lenis.destroy();
-          lenis = null;
-          document.documentElement.classList.remove("has-lenis");
-        }
-      });
-    }
-
     const hero = $(".hero");
     if (hero && window.ScrollTrigger) {
-      gsap.set(".hero-media", { scale: isDesktop ? 1.08 : 1.04, force3D: true });
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: isDesktop ? 0.6 : 0.2,
-        },
+      // Light parallax only — content stays readable, no pin, no fade-out.
+      gsap.set(".hero-media", { scale: 1.05, force3D: true });
+      gsap.to(".hero-media", {
+        y: isDesktop ? 72 : 24,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 },
       });
-      // 2–3 depth layers; mobile travel is much smaller
-      tl.to(".hero-media", { y: isDesktop ? 180 : 36, ease: "none" }, 0);
-      tl.to(".hero-shade", { y: isDesktop ? 110 : 22, ease: "none" }, 0);
-      if ($(".hero-grain")) tl.to(".hero-grain", { y: isDesktop ? 70 : 14, ease: "none" }, 0);
-      if (isDesktop) tl.to(".hero-content", { y: 80, opacity: 0.16, ease: "none" }, 0);
-
-      const heroVid = window.__heroVideo;
-      if (isDesktop && heroVid) {
-        loadBreakpointVideo(heroVid, {
-          loop: false,
-          onReady: (video) => {
-            const arm = () => {
-              video.pause();
-              const scrub = () => {
-                const d = video.duration;
-                if (!d || !isFinite(d)) return;
-                const r = hero.getBoundingClientRect();
-                const p = Math.min(1, Math.max(0, -r.top / (hero.offsetHeight || 1)));
-                const next = p * Math.max(0, d - 0.05);
-                if (Math.abs(video.currentTime - next) > 0.05) {
-                  try { video.currentTime = next; } catch (err) {}
-                }
-              };
-              window.addEventListener("scroll", scrub, { passive: true });
-              if (lenis) lenis.on("scroll", scrub);
-              if (window.ScrollTrigger) {
-                ScrollTrigger.create({
-                  trigger: hero,
-                  start: "top top",
-                  end: "bottom top",
-                  scrub: 0.55,
-                  onUpdate: scrub,
-                });
-                ScrollTrigger.refresh();
-              }
-              scrub();
-            };
-            const played = video.play();
-            if (played && typeof played.then === "function") played.then(arm).catch(arm);
-            else arm();
-          },
+      if ($(".hero-shade")) {
+        gsap.to(".hero-shade", {
+          y: isDesktop ? 40 : 14,
+          ease: "none",
+          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 },
         });
       }
     }
@@ -250,7 +169,7 @@
         const inner = $(".work-tile-inner", tile) || tile;
         const shine = $(".work-shine", tile);
         const featured = tile.parentElement && tile.parentElement.classList.contains("featured-lead") && tile === tile.parentElement.firstElementChild;
-        const max = featured ? 6 : 8;
+        const max = featured ? 3 : 4;
         const rtl = getComputedStyle(document.documentElement).direction === "rtl";
         const dirX = rtl ? -1 : 1;
         gsap.set(inner, { transformPerspective: 1000, transformStyle: "preserve-3d" });
@@ -278,17 +197,6 @@
         tile.addEventListener("blur", reset);
       });
 
-      // React Bits-style magnetic pull on primary actions
-      $$(".btn, .header-cta, .text-link").forEach((btn) => {
-        const mx = gsap.quickTo(btn, "x", { duration: 0.55, ease: "power4.out" });
-        const my = gsap.quickTo(btn, "y", { duration: 0.55, ease: "power4.out" });
-        btn.addEventListener("mousemove", (e) => {
-          const r = btn.getBoundingClientRect();
-          mx((e.clientX - (r.left + r.width / 2)) * 0.22);
-          my((e.clientY - (r.top + r.height / 2)) * 0.28);
-        }, { passive: true });
-        btn.addEventListener("mouseleave", () => { mx(0); my(0); });
-      });
     }
   } else {
     // CDN failed: light IntersectionObserver fallback
@@ -412,8 +320,7 @@
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   if (topBtn) topBtn.addEventListener("click", () => {
-      if (lenis) lenis.scrollTo(0, { duration: 1.2 });
-      else window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
   // YouTube thumb fallback if maxres is missing
