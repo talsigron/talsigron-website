@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /calculators.html
 
 Sitemap: https://talsigron.co.il/sitemap.xml

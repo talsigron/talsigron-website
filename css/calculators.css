@@ -1,0 +1,94 @@
+/* ─── CALCULATORS PAGE ─── */
+.calc-tabs { display: flex; gap: 0; margin-bottom: 30px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.calc-tab-btn { flex: 1; padding: 14px 20px; background: var(--card); border: none; color: var(--muted); font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 700; cursor: none; transition: 0.3s; border-left: 1px solid var(--line); }
+.calc-tab-btn:last-child { border-left: none; }
+.calc-tab-btn.active { background: var(--yellow); color: #000; }
+.calc-tab-btn:hover:not(.active) { background: rgba(255,215,0,0.08); color: var(--text); }
+.calc-panel { display: none; }
+.calc-panel.active { display: block; }
+
+/* VAT Calculator */
+.vat-calc { max-width: 520px; }
+.vat-mode-seg { display: flex; gap: 0; margin-bottom: 25px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.vat-seg-btn { flex: 1; padding: 12px 16px; background: var(--card); border: none; color: var(--muted); font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700; cursor: none; transition: 0.3s; border-left: 1px solid var(--line); }
+.vat-seg-btn:last-child { border-left: none; }
+.vat-seg-btn.active { background: var(--yellow); color: #000; }
+.vat-input-wrap { position: relative; margin-bottom: 20px; }
+.vat-input-wrap input { width: 100%; padding: 18px 50px 18px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font-size: 22px; font-family: 'Heebo', sans-serif; font-weight: 700; outline: none; transition: 0.2s; }
+.vat-input-wrap input:focus { border-color: var(--yellow); }
+.vat-input-wrap .currency-sign { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--muted); font-weight: 700; }
+.vat-result { background: linear-gradient(135deg, rgba(255,215,0,0.08) 0%, var(--card) 100%); border: 1px solid var(--yellow); border-radius: var(--radius); padding: 25px; display: none; }
+.vat-result.visible { display: block; }
+.vat-result-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.vat-result-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vat-result-row .lbl { color: var(--muted); }
+.vat-result-row .val { font-weight: 700; font-size: 18px; }
+.vat-result-row.total .lbl { color: var(--text); font-weight: 900; }
+.vat-result-row.total .val { color: var(--yellow); font-size: 22px; font-weight: 900; }
+.vat-note { font-size: 13px; color: var(--muted); margin-top: 15px; text-align: center; }
+
+/* Tax calculator dark wrapper */
+.tax-calc-wrapper { --tc-bg: #0e0e0e; --tc-surface: #181818; --tc-surface2: #1e1e1e; --tc-accent: #ffd700; --tc-accent-light: rgba(255,215,0,0.08); --tc-text: #ffffff; --tc-muted: #a0a0a0; --tc-border: #2a2a2a; --tc-green: #4caf50; --tc-red: #ef5350; --tc-radius: 14px; color: var(--tc-text); }
+.tax-calc-wrapper .t-hero { background: linear-gradient(135deg, #1a1500 0%, #2a2000 100%); border: 1px solid var(--yellow); color: var(--yellow); padding: 28px 20px 32px; text-align: center; border-radius: var(--radius) var(--radius) 0 0; position: relative; overflow: hidden; }
+.tax-calc-wrapper .t-hero h1 { font-size: clamp(20px,4vw,28px); font-weight: 900; line-height: 1.25; }
+.tax-calc-wrapper .t-hero p { margin-top: 6px; font-size: 13px; opacity: 0.7; font-weight: 300; }
+.tax-calc-wrapper .t-container { padding: 0; }
+.tax-calc-wrapper .t-card { background: var(--tc-surface); border: 1px solid var(--tc-border); border-radius: var(--tc-radius); padding: 22px; margin-top: 14px; }
+.tax-calc-wrapper .t-card-title { font-size: 12px; font-weight: 700; color: var(--tc-accent); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.tax-calc-wrapper .t-card-title::before { content: ''; display: inline-block; width: 4px; height: 14px; background: var(--tc-accent); border-radius: 2px; flex-shrink: 0; }
+.tax-calc-wrapper .t-field { margin-bottom: 14px; }
+.tax-calc-wrapper .t-field:last-child { margin-bottom: 0; }
+.tax-calc-wrapper .t-field label { display: block; font-size: 12px; color: var(--tc-muted); margin-bottom: 5px; font-weight: 600; }
+.tax-calc-wrapper input[type="number"], .tax-calc-wrapper input[type="text"], .tax-calc-wrapper select { width: 100%; background: var(--tc-surface2); border: 1.5px solid var(--tc-border); border-radius: 10px; padding: 11px 13px; font-size: 16px; font-family: 'Heebo', sans-serif; color: var(--tc-text); outline: none; transition: border-color 0.2s; -webkit-appearance: none; appearance: none; }
+.tax-calc-wrapper input[type="number"]:focus, .tax-calc-wrapper input[type="text"]:focus, .tax-calc-wrapper select:focus { border-color: var(--tc-accent); background: #222; }
+.tax-calc-wrapper .t-seg { display: flex; gap: 8px; }
+.tax-calc-wrapper .t-seg-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--tc-border); background: var(--tc-surface2); font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600; color: var(--tc-muted); cursor: pointer; transition: all 0.2s; text-align: center; }
+.tax-calc-wrapper .t-seg-btn.active { background: var(--tc-accent); border-color: var(--tc-accent); color: #000; }
+.tax-calc-wrapper .t-points-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tax-calc-wrapper .t-point-item { display: flex; align-items: center; justify-content: space-between; background: var(--tc-surface2); border: 1.5px solid var(--tc-border); border-radius: 10px; padding: 9px 11px; }
+.tax-calc-wrapper .t-point-item label { font-size: 12px; color: var(--tc-text); margin: 0; font-weight: 400; }
+.tax-calc-wrapper .t-counter { display: flex; align-items: center; gap: 7px; }
+.tax-calc-wrapper .t-counter button { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--tc-border); background: #222; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--tc-accent); font-weight: 700; transition: all 0.15s; flex-shrink: 0; }
+.tax-calc-wrapper .t-counter button:active { background: var(--tc-accent-light); }
+.tax-calc-wrapper .t-counter span { font-size: 15px; font-weight: 700; min-width: 16px; text-align: center; color: var(--tc-text); }
+.tax-calc-wrapper .t-checkbox-item { display: flex; align-items: center; gap: 10px; background: var(--tc-surface2); border: 1.5px solid var(--tc-border); border-radius: 10px; padding: 11px 13px; cursor: pointer; transition: border-color 0.2s; }
+.tax-calc-wrapper .t-checkbox-item:has(input:checked) { border-color: var(--tc-accent); background: var(--tc-accent-light); }
+.tax-calc-wrapper .t-checkbox-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--tc-accent); flex-shrink: 0; cursor: pointer; }
+.tax-calc-wrapper .t-checkbox-item label { font-size: 13px; color: var(--tc-text); margin: 0; font-weight: 400; cursor: pointer; }
+.tax-calc-wrapper .t-pct-display { margin-top: 5px; font-size: 12px; color: var(--tc-accent); font-weight: 600; min-height: 18px; }
+.tax-calc-wrapper .t-calc-btn { width: 100%; margin-top: 18px; padding: 15px; background: var(--tc-accent); color: #000; border: none; border-radius: 12px; font-family: 'Heebo', sans-serif; font-size: 16px; font-weight: 900; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+.tax-calc-wrapper .t-calc-btn:active { opacity: 0.85; transform: scale(0.99); }
+.tax-calc-wrapper .t-result-card { background: linear-gradient(135deg, #1a1500 0%, #2a2000 100%); border: 1px solid var(--tc-accent); color: var(--tc-text); border-radius: var(--tc-radius); padding: 22px; margin-top: 14px; display: none; }
+.tax-calc-wrapper .t-result-card.visible { display: block; }
+.tax-calc-wrapper .t-result-card h2 { font-size: 13px; font-weight: 600; color: var(--tc-muted); margin-bottom: 3px; }
+.tax-calc-wrapper .t-result-main { font-size: clamp(34px,9vw,50px); font-weight: 900; line-height: 1.1; margin-bottom: 3px; color: var(--tc-accent); }
+.tax-calc-wrapper .t-result-sub { font-size: 12px; color: var(--tc-muted); margin-bottom: 18px; }
+.tax-calc-wrapper .t-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tax-calc-wrapper .t-result-box { background: rgba(255,215,0,0.06); border: 1px solid rgba(255,215,0,0.15); border-radius: 10px; padding: 13px; }
+.tax-calc-wrapper .t-result-box .label { font-size: 11px; color: var(--tc-muted); margin-bottom: 3px; }
+.tax-calc-wrapper .t-result-box .value { font-size: 19px; font-weight: 800; color: var(--tc-text); }
+.tax-calc-wrapper .t-result-box .value.small { font-size: 14px; }
+.tax-calc-wrapper .t-breakdown-card { background: var(--tc-surface); border: 1px solid var(--tc-border); border-radius: var(--tc-radius); padding: 18px; margin-top: 12px; display: none; }
+.tax-calc-wrapper .t-breakdown-card.visible { display: block; }
+.tax-calc-wrapper .t-breakdown-title { font-size: 12px; font-weight: 700; color: var(--tc-muted); margin-bottom: 12px; letter-spacing: 0.04em; }
+.tax-calc-wrapper .t-breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--tc-border); font-size: 14px; }
+.tax-calc-wrapper .t-breakdown-row:last-child { border-bottom: none; }
+.tax-calc-wrapper .t-breakdown-row .lbl { color: var(--tc-muted); }
+.tax-calc-wrapper .t-breakdown-row .val { font-weight: 600; color: var(--tc-text); }
+.tax-calc-wrapper .t-breakdown-row .val.red { color: var(--tc-red); }
+.tax-calc-wrapper .t-breakdown-row .val.green { color: var(--tc-green); }
+.tax-calc-wrapper .t-warning-box { background: rgba(255,193,7,0.08); border: 1px solid rgba(255,193,7,0.3); border-radius: 10px; padding: 11px 13px; font-size: 12px; color: #ffc107; margin-top: 12px; display: none; line-height: 1.5; }
+.tax-calc-wrapper .t-warning-box.visible { display: block; }
+.tax-calc-wrapper .t-share-row { display: flex; gap: 10px; margin-top: 14px; }
+.tax-calc-wrapper .t-share-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--tc-border); background: var(--tc-surface); font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600; color: var(--tc-accent); cursor: pointer; transition: all 0.2s; }
+.tax-calc-wrapper .t-share-btn:hover { background: var(--tc-accent-light); }
+.tax-calc-wrapper .t-share-btn.print { color: var(--tc-muted); }
+.tax-calc-wrapper .t-note { font-size: 11px; color: var(--tc-muted); margin-top: 20px; line-height: 1.6; text-align: center; }
+.tax-calc-wrapper .t-dropdown { display: none; position: absolute; right: 0; left: 0; z-index: 200; background: #1e1e1e; border: 1.5px solid var(--tc-border); border-radius: 10px; margin-top: 4px; max-height: 220px; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.tax-calc-wrapper .t-dropdown-item { padding: 11px 13px; cursor: pointer; font-size: 14px; border-bottom: 1px solid var(--tc-border); display: flex; justify-content: space-between; align-items: center; color: var(--tc-text); }
+.tax-calc-wrapper .t-dropdown-item:hover { background: rgba(255,215,0,0.08); }
+.tax-calc-wrapper .t-dropdown-item:last-child { border-bottom: none; }
+.tax-calc-wrapper .t-dropdown-badge { font-weight: 700; color: var(--tc-accent); font-size: 12px; }
+
+
+
