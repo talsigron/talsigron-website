@@ -123,3 +123,50 @@ h2 { font-size: clamp(2.2rem, 5vw, 4.1rem); line-height: 1.04; }
 .g-item, .g-item img { border-radius: 14px; }
 .figure-row img, .article-layout figure img { border-radius: var(--r-md); }
 .contact-form input, .contact-form textarea, .contact-form select { border-radius: 12px; }
+
+/* ---------- Work page: wide tile (full row) for the campaign video ---------- */
+@media (min-width: 700px) {
+  #videoGrid .work-tile.is-wide { grid-column: 1 / -1; }
+  #videoGrid .work-tile.is-wide .work-thumb { aspect-ratio: 21 / 9; }
+}
+.work-tile.is-wide .work-thumb img { object-position: 50% 30%; }
+/* two columns: only the first tall film spans two rows, so the cell count stays even (41 films = 42 cells) */
+@media (min-width: 700px) and (max-width: 1099px) {
+  #videoGrid .work-tile.is-vertical ~ .work-tile.is-vertical { grid-row: auto; }
+  #videoGrid .work-tile.is-vertical ~ .work-tile.is-vertical .work-thumb { aspect-ratio: 16 / 9; height: auto; }
+  #videoGrid .work-tile.is-vertical ~ .work-tile.is-vertical .work-thumb img { transform: scale(3.25); transform-origin: 50% 12%; }
+}
+
+/* ---------- Work page: topic buttons (pills with counts) ---------- */
+.filters-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 2rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; border-bottom: 0; }
+.filter-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0; padding: 10px 16px 10px 12px;
+  border: 1px solid var(--line-2); border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font-family: var(--font); font-weight: 600; font-size: 0.95rem; letter-spacing: 0;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.filter-btn:hover { border-color: var(--terra); color: var(--terra); background: var(--card); }
+.filter-btn.active, .filter-btn.active:hover { background: var(--terra); border-color: var(--terra); color: #fff; }
+.filter-count {
+  min-width: 1.6em; padding: 1px 7px; border-radius: 999px;
+  background: var(--sand); color: #5a3a2a; font-size: 0.78rem; font-weight: 700; text-align: center; line-height: 1.5;
+}
+.filter-btn.active .filter-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.filter-btn:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.filters-stills { font-weight: 600; font-size: 0.95rem; color: var(--terra); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
+.filters-stills::after { content: " ↓"; }
+@media (max-width: 699px) {
+  .filters { gap: 8px; }
+  .filter-btn { font-size: 0.9rem; padding: 9px 13px 9px 10px; }
+}
+
+/* ---------- Story video (about page) and the speech link on the home page ---------- */
+.story-video { max-width: 640px; margin: 1.6rem 0 2rem; }
+.story-video .work-thumb { aspect-ratio: 16 / 9; }
+.about-links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+.about-play { background: none; border: 0; border-bottom: 1px solid rgba(246, 239, 228, 0.6); padding: 0 0 2px; color: var(--terra-ink); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.about-play::before { content: "▶ "; font-size: 0.8em; }
+.about-play:hover { color: #fff; border-color: #fff; }

@@ -279,8 +279,8 @@
 
   // Portfolio filter
   window.filterVideos = function (category, ev) {
-    $$(".filter-btn").forEach((b) => b.classList.remove("active"));
-    if (ev && ev.currentTarget) ev.currentTarget.classList.add("active");
+    $$(".filter-btn").forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+    if (ev && ev.currentTarget) { ev.currentTarget.classList.add("active"); ev.currentTarget.setAttribute("aria-pressed", "true"); }
     $$(".work-tile, .video-item").forEach((item) => {
       const show = category === "all" || item.classList.contains(category);
       item.classList.toggle("hide", !show);
@@ -290,7 +290,7 @@
 
   const applyWorkHash = () => {
     const cat = (location.hash || "").replace(/^#/, "");
-    if (!["all", "community", "crisis", "social", "events", "sport"].includes(cat)) return;
+    if (!["all", "community", "crisis", "social", "events", "sport", "politics"].includes(cat)) return;
     const btn = Array.from(document.querySelectorAll(".filter-btn")).find((b) =>
       (b.getAttribute("onclick") || "").includes("'" + cat + "'")
     );
