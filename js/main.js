@@ -107,7 +107,7 @@
 
   function revealStatic() {
     $$(".fade-in").forEach((el) => el.classList.add("visible"));
-    $$(".work-tile, .service-row, .value-item, .stat, .article-card, .figure-row, .tl-item, .reveal, .line").forEach((el) =>
+    $$(".work-tile, .service-row, .svc-card, .value-item, .stat, .article-card, .figure-row, .tl-item, .reveal, .line").forEach((el) =>
       el.classList.add("is-in")
     );
   }
@@ -136,7 +136,7 @@
       }
     }
 
-    const revealSelector = ".work-tile, .service-row, .value-item, .stat, .article-card, .figure-row, .tl-item, .page-hero, .section-head, .story-split, .cta-band";
+    const revealSelector = ".work-tile, .service-row, .svc-card, .value-item, .stat, .article-card, .figure-row, .tl-item, .page-hero, .section-head, .story-split, .cta-band";
     const revealEls = $$(revealSelector).filter((el) => !el.parentElement || !el.parentElement.closest(revealSelector));
     revealEls.forEach((el, i) => {
       gsap.from(el, {
@@ -242,7 +242,7 @@
     // CDN failed: light IntersectionObserver fallback
     $$(".line").forEach((el) => el.classList.add("is-in"));
     const fadeEls = $$(".fade-in");
-    const items = $$(".work-tile, .service-row, .value-item, .stat, .article-card, .figure-row, .tl-item");
+    const items = $$(".work-tile, .service-row, .svc-card, .value-item, .stat, .article-card, .figure-row, .tl-item");
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -297,6 +297,57 @@
     });
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
+
+  const applyWorkHash = () => {
+    const cat = (location.hash || "").replace(/^#/, "");
+    if (!["all", "community", "crisis", "social"].includes(cat)) return;
+    const btn = Array.from(document.querySelectorAll(".filter-btn")).find((b) =>
+      (b.getAttribute("onclick") || "").includes("'" + cat + "'")
+    );
+    window.filterVideos(cat, btn ? { currentTarget: btn } : null);
+  };
+  applyWorkHash();
+  window.addEventListener("hashchange", applyWorkHash);
+
+  // Service-card hover clips (desktop, motion allowed)
+  const canHoverClip =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (canHoverClip) {
+    $$(".svc-card").forEach((card) => {
+      const media = card.querySelector(".svc-card-media");
+      const clip = card.querySelector(".svc-card-clip");
+      if (!media || !clip) return;
+      let loadStarted = false;
+      const ensureSrc = () => {
+        if (loadStarted) return;
+        const src = clip.getAttribute("data-src");
+        if (!src) return;
+        loadStarted = true;
+        clip.src = src;
+      };
+      const play = () => {
+        ensureSrc();
+        const run = () => {
+          const p = clip.play();
+          if (p && p.catch) p.catch(() => {});
+          media.classList.add("is-playing");
+        };
+        if (clip.readyState >= 2) run();
+        else clip.addEventListener("canplay", run, { once: true });
+      };
+      const stop = () => {
+        media.classList.remove("is-playing");
+        clip.pause();
+      };
+      card.addEventListener("mouseenter", play);
+      card.addEventListener("mouseleave", stop);
+      card.addEventListener("focusin", play);
+      card.addEventListener("focusout", (e) => {
+        if (!card.contains(e.relatedTarget)) stop();
+      });
+    });
+  }
 
   // Video modal
   window.playVideo = function (id) {
