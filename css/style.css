@@ -596,8 +596,7 @@ a:hover .thumb img, .work-tile:hover .work-thumb img { transform: scale(1.06); }
 .clients img.is-wide { max-height: 46px; }
 .clients img.is-tall { max-height: 68px; }
 
-/* Desktop: muted uniform tone, original color on hover.
-   Mobile (and coarse pointers): full color — no hover affordance. */
+/* Full original color on every breakpoint. */
 @media (min-width: 800px) {
   .clients {
     grid-template-columns: repeat(6, 1fr);
@@ -607,24 +606,6 @@ a:hover .thumb img, .work-tile:hover .work-thumb img { transform: scale(1.06); }
   .clients img { max-height: 58px; }
   .clients img.is-wide { max-height: 50px; }
   .clients img.is-tall { max-height: 72px; }
-}
-@media (min-width: 800px) and (hover: hover) and (pointer: fine) {
-  .clients img {
-    filter: grayscale(1) contrast(0.92) brightness(1.08);
-    opacity: 0.72;
-    transition: filter 0.28s ease, opacity 0.28s ease, transform 0.28s ease;
-  }
-  .clients a:hover img,
-  .clients span:hover img,
-  .clients a:focus-visible img {
-    filter: none;
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .clients img { transition: none; }
-  .clients a:hover img, .clients span:hover img { transform: none; }
 }
 
 /* ---------- About / editorial ---------- */
