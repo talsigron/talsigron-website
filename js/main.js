@@ -33,16 +33,6 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isDesktop = window.matchMedia("(min-width: 900px)").matches;
   const reduceData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
-  const visibleSlides = $$(".hero-media-mobile .hero-slides img");
-  if (!isDesktop && visibleSlides.length > 1 && !reduceMotion) {
-    let i = 0;
-    setInterval(() => {
-      if ($("#heroVideoMobile") && $("#heroVideoMobile").classList.contains("is-ready")) return;
-      visibleSlides[i].classList.remove("is-active");
-      i = (i + 1) % visibleSlides.length;
-      visibleSlides[i].classList.add("is-active");
-    }, 7000);
-  }
 
   function armHeroGesture(video) {
     if (video.dataset.gestureArmed) return;
@@ -300,7 +290,7 @@
 
   const applyWorkHash = () => {
     const cat = (location.hash || "").replace(/^#/, "");
-    if (!["all", "community", "crisis", "social"].includes(cat)) return;
+    if (!["all", "community", "crisis", "social", "events", "sport"].includes(cat)) return;
     const btn = Array.from(document.querySelectorAll(".filter-btn")).find((b) =>
       (b.getAttribute("onclick") || "").includes("'" + cat + "'")
     );
@@ -424,6 +414,65 @@
       }
     });
   });
+
+  // Stills galleries: plain lightbox (arrows, swipe, Esc). Next is to the left, as in Hebrew reading order.
+  (function () {
+    const items = $$(".g-item");
+    if (!items.length) return;
+    const lb = document.createElement("div");
+    lb.className = "lightbox";
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "תצוגת תמונה");
+    lb.innerHTML =
+      '<button class="lb-close" type="button" aria-label="סגירה">×</button>' +
+      '<button class="lb-prev" type="button" aria-label="התמונה הקודמת">›</button>' +
+      '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button class="lb-next" type="button" aria-label="התמונה הבאה">‹</button>';
+    document.body.appendChild(lb);
+    const img = $("img", lb), cap = $("figcaption", lb);
+    let set = [], i = 0, last = null;
+    const show = (n) => {
+      i = (n + set.length) % set.length;
+      const a = set[i];
+      img.src = a.getAttribute("href");
+      img.alt = $("img", a).alt;
+      cap.textContent = (a.dataset.caption || "") + " · " + (i + 1) + " / " + set.length;
+    };
+    const open = (a) => {
+      set = $$(".g-item", a.closest(".gallery-grid"));
+      last = a;
+      show(set.indexOf(a));
+      lb.classList.add("open");
+      document.body.classList.add("no-scroll");
+      $(".lb-close", lb).focus();
+    };
+    const close = () => {
+      lb.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+      img.removeAttribute("src");
+      if (last) last.focus();
+    };
+    items.forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(a); }));
+    $(".lb-close", lb).addEventListener("click", close);
+    $(".lb-next", lb).addEventListener("click", () => show(i + 1));
+    $(".lb-prev", lb).addEventListener("click", () => show(i - 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb || e.target.tagName === "FIGURE") close(); });
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") show(i + 1);
+      else if (e.key === "ArrowRight") show(i - 1);
+    });
+    let x0 = null;
+    lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 45) show(i + (dx > 0 ? 1 : -1));
+    });
+  })();
 
   // Contact form: WhatsApp (reliable) + FormSubmit email option
   window.initContactForm = function (formId) {

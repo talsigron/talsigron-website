@@ -1,0 +1,125 @@
+/* Home page refresh — preview only (index-new.html). Inspired by bold Israeli studio sites:
+   heavier headlines with a terracotta full stop, colour bands per section, rounded cards, pill buttons.
+   Palette stays ivory / charcoal / terracotta + sand and sage. No black backgrounds, no yellow text. */
+
+:root {
+  --sand: #e7dbc6;
+  --sand-deep: #c9a77c;
+  --sage: #8f9a7a;
+  --terra: #8a4b32;
+  --terra-ink: #f6efe4;
+  --terra-light: #e2a789;
+  --r-lg: 22px;
+  --r-md: 16px;
+}
+
+/* ---------- Type ---------- */
+h1, h2 { font-weight: 800; letter-spacing: -0.035em; }
+h2 { font-size: clamp(2.2rem, 5vw, 4.1rem); line-height: 1.04; }
+/* full stop after the last line (headings are split into .line spans by main.js) */
+.section-head h2 .line:last-child .line-inner::after,
+.story-split h2::after { content: "."; color: var(--terra); }
+.section-head { max-width: 54rem; }
+.hero h1 .dot { color: var(--terra-light); }
+
+/* three small dots before every eyebrow (terracotta, sand, sage) */
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--terra);
+  box-shadow: -11px 0 0 var(--sand-deep), -22px 0 0 var(--sage);
+  margin-left: 32px;
+  vertical-align: 0.1em;
+}
+.hero .eyebrow::before { background: var(--terra-light); }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: 999px; padding: 15px 30px; letter-spacing: 0.02em; }
+
+/* ---------- Featured work ---------- */
+.work-tile-inner { border-radius: var(--r-lg); }
+.work-grid { gap: 14px; }
+@media (min-width: 700px) { .work-grid { gap: 16px; } }
+.next-cta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  margin-top: 16px;
+  padding: 2.1rem clamp(1.4rem, 4vw, 3rem);
+  border-radius: var(--r-lg);
+  background: var(--terra);
+  color: var(--terra-ink);
+  text-decoration: none;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.next-cta strong { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.1; }
+.next-cta span { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+.next-cta span::after { content: "  ←"; }
+.next-cta:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(138, 75, 50, 0.28); color: #fff; }
+
+/* ---------- Value: sand band with three rounded cards ---------- */
+.band-sand { background: var(--sand); }
+.band-sand .value-grid { border-top: 0; gap: 14px; }
+@media (min-width: 880px) { .band-sand .value-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+.band-sand .value-item {
+  border: 0; border-radius: var(--r-lg);
+  background: rgba(250, 247, 241, 0.72);
+  padding: 2rem 1.7rem 2.2rem;
+  align-content: start;
+}
+.band-sand .value-item .idx { font-size: 2.6rem; letter-spacing: -0.02em; font-weight: 800; line-height: 1; color: var(--terra); }
+.band-sand .value-item h3 { font-size: 1.5rem; font-weight: 700; }
+.band-sand .value-item p { color: #5a5348; }
+
+/* ---------- Services: rounded cards, 4 per row on desktop, 2 on phones ---------- */
+.svc-grid { gap: 14px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 1100px) { .svc-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+.svc-card { background: var(--card); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 1px 0 var(--line); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.svc-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(28, 26, 22, 0.12); }
+.svc-card-media { aspect-ratio: 4 / 3; }
+.svc-card-body { padding: 1rem 1.1rem 1.3rem; }
+.svc-card-body h3 { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 700; }
+.svc-card-body > p { font-size: 0.95rem; line-height: 1.55; }
+@media (max-width: 719px) {
+  .svc-card-body > p { display: none; }
+  .svc-card-body { padding: 0.8rem 0.85rem 1rem; }
+  .svc-card-body h3 { font-size: 1.02rem; line-height: 1.25; }
+  .svc-card-more { margin-top: 0.5rem; font-size: 0.78rem; }
+}
+
+/* ---------- Stats ---------- */
+.stat .num { font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.2rem); }
+
+/* ---------- Story: full terracotta band with big first-person text ---------- */
+.band-terra { background: var(--terra); color: var(--terra-ink); }
+.band-terra .eyebrow { color: var(--terra-ink); opacity: 0.85; }
+.band-terra .eyebrow::before { background: var(--terra-ink); box-shadow: -11px 0 0 var(--sand-deep), -22px 0 0 var(--sand); }
+.band-terra h2 { color: var(--terra-ink); }
+.band-terra .story-split h2::after { color: var(--sand-deep); }
+.band-terra .story-split p { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.5; font-weight: 500; color: var(--terra-ink); }
+.band-terra .text-link { color: var(--terra-ink); border-color: rgba(246, 239, 228, 0.6); font-size: 1rem; }
+
+/* ---------- Clients ---------- */
+.client-tile { border-radius: var(--r-md); }
+
+/* ---------- CTA: sand band ---------- */
+.cta-band { background: var(--sand); border-top: 0; }
+.cta-band h2 { font-size: clamp(2.4rem, 6vw, 4.6rem); max-width: 14ch; }
+.cta-band p { color: #5a5348; font-size: 1.1rem; }
+
+/* eyebrow contrast on the sand bands (WCAG AA at 12.5px) */
+.band-sand .eyebrow, .cta-band .eyebrow { color: #6b351f; }
+
+/* ---------- Who I am: text + portrait on the terracotta band ---------- */
+.about-split { display: grid; gap: 2.2rem; align-items: center; }
+@media (min-width: 880px) { .about-split { grid-template-columns: 1.25fr 0.75fr; gap: 4.5rem; } }
+.about-split h2::after { content: "."; color: var(--sand-deep); }
+.band-terra .about-split p { font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.55; font-weight: 500; color: var(--terra-ink); max-width: 34ch; }
+.band-terra .about-split .about-note { font-size: 1.05rem; opacity: 0.85; }
+.about-photo { margin: 0; justify-self: center; width: min(100%, 420px); }
+.about-photo img { display: block; width: 100%; height: auto; border-radius: var(--r-lg); box-shadow: 0 24px 50px rgba(40, 18, 8, 0.35); }
+@media (max-width: 879px) { .about-photo { width: min(78%, 360px); } }
+
+/* ---------- Inner pages ---------- */
+.g-item, .g-item img { border-radius: 14px; }
+.figure-row img, .article-layout figure img { border-radius: var(--r-md); }
+.contact-form input, .contact-form textarea, .contact-form select { border-radius: 12px; }

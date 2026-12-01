@@ -293,26 +293,13 @@ body.nav-open .page-home .site-header.is-overlay .nav-toggle span { background: 
 .hero-media { position: absolute; inset: 0; z-index: -1; }
 .hero-media-desktop { display: none; }
 .hero-media-mobile { display: block; }
-.hero-slides, .hero-video-wrap, .hero-poster, .hero-video { position: absolute; inset: 0; }
-.hero-poster, .hero-video, .hero-slides img {
+.hero-video-wrap, .hero-poster, .hero-video { position: absolute; inset: 0; }
+.hero-poster, .hero-video {
   width: 100%; height: 100%;
   object-fit: cover; object-position: center;
   background: #0b0b0b;
 }
 .hero-poster { z-index: 0; }
-.hero-slides img {
-  position: absolute; inset: 0;
-  opacity: 0; transform: scale(1.06);
-  transition: opacity 1.2s ease;
-}
-.hero-slides img.is-active {
-  opacity: 1;
-  animation: ken 22s ease-in-out forwards;
-}
-@keyframes ken {
-  from { transform: scale(1.04); }
-  to { transform: scale(1.12); }
-}
 .hero-video {
   z-index: 1;
   opacity: 0;
@@ -369,7 +356,6 @@ body.nav-open .page-home .site-header.is-overlay .nav-toggle span { background: 
 @media (max-width: 899px) {
   .hero .btn-row { flex-direction: column; align-items: stretch; max-width: 22rem; }
   .hero .btn { width: 100%; }
-  .hero-slides img { object-position: center 20%; }
 }
 @media (min-width: 900px) {
   .hero-media-mobile { display: none; }
@@ -386,7 +372,6 @@ html.has-gsap .line-inner { will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-slides img.is-active { animation: none; transform: scale(1.03); }
   .line-inner, .line.is-in .line-inner { transform: none !important; transition: none !important; }
 }
 
@@ -1032,3 +1017,199 @@ html.has-gsap .reveal {
 @media (prefers-reduced-motion: reduce) {
   .ambient-spot { display: none !important; }
 }
+
+/* =====================================================================
+   QA pass — 1.12.2026
+   ===================================================================== */
+
+/* WhatsApp buttons: white on a deeper green (5:1), also inside the contact aside
+   where the generic link colour used to win and turn the label terracotta. */
+:root { --whatsapp-btn: #1e7f46; }
+.btn-wa,
+a.btn-wa,
+.contact-aside a.btn-wa { background: var(--whatsapp-btn); color: #fff; }
+.btn-wa:hover,
+.contact-aside a.btn-wa:hover { background: #17693a; color: #fff; }
+
+/* Small labels were under 12px */
+.eyebrow { font-size: 0.78rem; }
+.work-cat { font-size: 0.75rem; }
+.credit-strip p { font-size: 0.75rem; }
+
+/* Tap targets: brand, footer navigation and legal links */
+.brand { min-height: 44px; }
+.footer-grid nav { gap: 0; }
+.footer-grid nav a,
+.footer-grid > div p a,
+.footer-legal a { display: inline-flex; align-items: center; min-height: 40px; }
+.footer-grid > div p { margin: 0; }
+.footer-legal { align-items: center; }
+
+/* Stats: the fifth figure no longer sits alone in half a row on phones */
+@media (max-width: 899px) {
+  .stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Clients wall: rows are always full, and an incomplete last row is centred */
+.clients {
+  --cols: 3; --gx: 1.1rem;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 1.8rem var(--gx);
+}
+.clients > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols) - 0.5px); min-width: 0; }
+@media (min-width: 800px) {
+  .clients { --cols: 6; --gx: 1.6rem; display: flex; gap: 2.4rem var(--gx); }
+}
+@media (min-width: 1100px) {
+  .clients { --cols: 8; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 800px) {
+  .clients { gap: 3.2rem var(--gx); }
+}
+
+/* Featured work on the home page: one lead film + five, with no empty cell */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .work-grid.featured-lead .work-tile:last-child { grid-column: 1 / -1; }
+  .work-grid.featured-lead .work-tile:last-child .work-thumb { aspect-ratio: 21/9; }
+}
+@media (min-width: 1100px) {
+  .work-grid.featured-lead .work-tile:first-child { grid-column: span 2; grid-row: span 2; }
+  .work-grid.featured-lead .work-tile:first-child .work-tile-inner { height: 100%; }
+  .work-grid.featured-lead .work-tile:first-child .work-thumb { aspect-ratio: auto; min-height: 0; height: 100%; }
+}
+
+/* Legal pages: closing call-to-action block */
+.cta-section { border-top: 1px solid var(--line); padding-top: 2rem; }
+.cta-section h3 { margin-bottom: 0.3em; }
+.cta-section p { color: var(--muted); }
+
+/* ---------- Brand: Tal's wordmark in the site palette (charcoal / ivory + terracotta square) ---------- */
+.brand { gap: 12px; color: inherit; }
+.brand-logo {
+  position: relative; display: block; flex: none;
+  width: 124px; aspect-ratio: 742 / 115;
+}
+.brand-logo::before,
+.brand-logo::after { content: ""; position: absolute; inset: 0; }
+.brand-logo::before {
+  background: currentColor;
+  -webkit-mask: url("../img/brand/wordmark-letters.png") center / contain no-repeat;
+  mask: url("../img/brand/wordmark-letters.png") center / contain no-repeat;
+}
+.brand-logo::after {
+  background: var(--accent);
+  -webkit-mask: url("../img/brand/wordmark-square.png") center / contain no-repeat;
+  mask: url("../img/brand/wordmark-square.png") center / contain no-repeat;
+}
+.page-home .site-header.is-overlay:not(.is-scrolled) .brand-logo::after { background: #d08a66; }
+body.nav-open .page-home .site-header.is-overlay .brand-logo::after,
+body.nav-open .site-header .brand-logo::after { background: var(--accent); }
+.brand-name {
+  font-family: var(--font);
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  line-height: 1.5;
+}
+.brand-name span { padding: 0; letter-spacing: inherit; font-weight: 400; }
+@media (max-width: 359px) {
+  .brand { gap: 9px; }
+  .brand-logo { width: 104px; }
+  .brand-name { font-size: 0.7rem; padding-inline-start: 9px; letter-spacing: 0.08em; }
+}
+@media (min-width: 980px) {
+  .brand-logo { width: 140px; }
+}
+.footer-logo { display: block; width: 190px; height: auto; margin-bottom: 16px; }
+
+/* ---------- Vertical films: fill the tile instead of showing dimmed side bars ---------- */
+.work-tile.is-vertical .work-thumb img { transform: scale(3.25); transform-origin: 50% 30%; }
+.work-tile.is-vertical:hover .work-thumb img { transform: scale(3.4); transform-origin: 50% 30%; }
+@media (max-width: 699px) {
+  .work-tile.is-vertical .work-thumb { aspect-ratio: 4 / 5; }
+  .work-tile.is-vertical .work-thumb img,
+  .work-tile.is-vertical:hover .work-thumb img { transform: scale(1.46); transform-origin: 50% 24%; }
+}
+@media (min-width: 700px) {
+  #videoGrid { grid-auto-flow: dense; }
+  #videoGrid .work-tile.is-vertical { grid-row: span 2; }
+  #videoGrid .work-tile.is-vertical .work-tile-inner { height: 100%; }
+  #videoGrid .work-tile.is-vertical .work-thumb { aspect-ratio: auto; height: 100%; }
+  #videoGrid .work-tile.is-vertical .work-thumb img { transform: scale(1.64); transform-origin: 50% 24%; }
+  #videoGrid .work-tile.is-vertical:hover .work-thumb img { transform: scale(1.72); transform-origin: 50% 24%; }
+}
+.filter-link { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- Stills galleries (grid + lightbox, no carousel) ---------- */
+.gallery-intro { max-width: 46rem; color: var(--muted); margin: 0 0 2.4rem; }
+.gallery-block { margin: 0 0 3.6rem; }
+.gallery-block:last-child { margin-bottom: 0; }
+.gallery-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 6px 24px; margin: 0 0 1.1rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+}
+.gallery-head .eyebrow { margin-bottom: 8px; }
+.gallery-head h3 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
+.gallery-meta { margin: 0; color: var(--muted); font-size: 0.86rem; letter-spacing: 0.04em; }
+.gallery-grid {
+  --g: 6px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--g);
+  grid-auto-flow: dense;
+}
+.g-item {
+  position: relative; display: block; overflow: hidden; background: var(--bg-3);
+  aspect-ratio: 3 / 2; cursor: zoom-in; border: 0; padding: 0; margin: 0;
+}
+.g-item img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.9s var(--ease), filter 0.5s ease;
+}
+.g-item.g-lead { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.g-item.g-tall { grid-row: span 2; aspect-ratio: auto; }
+.g-item.g-lead img, .g-item.g-tall img { position: absolute; inset: 0; }
+.g-item.g-lead::before { content: ""; display: block; padding-top: calc(66.667% + var(--g) / 3); }
+.g-item.g-tall::before { content: ""; display: block; padding-top: calc(133.333% + var(--g)); }
+.g-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .g-item:hover img { transform: scale(1.04); filter: brightness(0.94); }
+}
+@media (min-width: 700px) {
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); --g: 8px; }
+}
+@media (min-width: 1100px) {
+  .gallery-grid { grid-template-columns: repeat(4, 1fr); --g: 10px; }
+}
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 3000; display: none;
+  background: rgba(20, 18, 15, 0.94);
+  align-items: center; justify-content: center;
+}
+.lightbox.open { display: flex; }
+.lightbox figure { margin: 0; max-width: 94vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lightbox img { max-width: 94vw; max-height: calc(92vh - 46px); width: auto; height: auto; object-fit: contain; background: #14120f; }
+.lightbox figcaption { color: rgba(246, 242, 234, 0.82); font-size: 0.86rem; letter-spacing: 0.04em; text-align: center; }
+.lightbox button {
+  position: absolute; background: rgba(246, 242, 234, 0.1); color: var(--on-video); border: 0; cursor: pointer;
+  width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.5rem; line-height: 1;
+  transition: background 0.25s var(--ease);
+}
+.lightbox button:hover, .lightbox button:focus-visible { background: rgba(246, 242, 234, 0.24); outline: none; }
+.lightbox .lb-close { top: 14px; inset-inline-end: 14px; }
+.lightbox .lb-prev { top: 50%; right: 10px; transform: translateY(-50%); }
+.lightbox .lb-next { top: 50%; left: 10px; transform: translateY(-50%); }
+@media (max-width: 699px) {
+  .lightbox .lb-prev, .lightbox .lb-next { top: auto; bottom: 14px; transform: none; }
+  .lightbox .lb-prev { right: calc(50% + 6px); }
+  .lightbox .lb-next { left: calc(50% + 6px); }
+  .lightbox img { max-height: calc(92vh - 130px); }
+  .lightbox figure { margin-bottom: 70px; }
+}
+
+
+/* Mobile menu opened over the home hero: header content must switch to dark ink (close button and logo were ivory on ivory) */
+body.page-home.nav-open .site-header.is-overlay { color: var(--text); }
+body.page-home.nav-open .site-header.is-overlay .nav-toggle { color: var(--text); }
+body.page-home.nav-open .site-header.is-overlay .nav-toggle span { background: var(--text); }
+body.page-home.nav-open .site-header.is-overlay .brand-logo::after { background: var(--accent); }
+body.page-home.nav-open .site-header.is-overlay .brand-name span { color: var(--muted); }
