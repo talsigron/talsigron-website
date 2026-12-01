@@ -576,13 +576,56 @@ a:hover .thumb img, .work-tile:hover .work-thumb img { transform: scale(1.06); }
 .clients {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem 1.4rem;
+  gap: 1.8rem 1.1rem;
   align-items: center;
 }
-.clients a, .clients span { display: grid; place-items: center; padding: 6px; min-height: 56px; opacity: 0.8; transition: opacity 0.2s; }
-.clients a:hover { opacity: 1; }
-.clients img { max-height: 42px; width: auto; max-width: 100%; object-fit: contain; filter: grayscale(1) contrast(1.15) brightness(0.45); }
-@media (min-width: 800px) { .clients { grid-template-columns: repeat(6, 1fr); gap: 2.2rem 1.6rem; } }
+.clients a, .clients span {
+  display: grid;
+  place-items: center;
+  padding: 8px 6px;
+  min-height: 72px;
+  text-decoration: none;
+}
+.clients img {
+  max-height: 56px;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.clients img.is-wide { max-height: 46px; }
+.clients img.is-tall { max-height: 68px; }
+
+/* Desktop: muted uniform tone, original color on hover.
+   Mobile (and coarse pointers): full color — no hover affordance. */
+@media (min-width: 800px) {
+  .clients {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2.4rem 1.6rem;
+  }
+  .clients a, .clients span { min-height: 84px; }
+  .clients img { max-height: 58px; }
+  .clients img.is-wide { max-height: 50px; }
+  .clients img.is-tall { max-height: 72px; }
+}
+@media (min-width: 800px) and (hover: hover) and (pointer: fine) {
+  .clients img {
+    filter: grayscale(1) contrast(0.92) brightness(1.08);
+    opacity: 0.72;
+    transition: filter 0.28s ease, opacity 0.28s ease, transform 0.28s ease;
+  }
+  .clients a:hover img,
+  .clients span:hover img,
+  .clients a:focus-visible img {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clients img { transition: none; }
+  .clients a:hover img, .clients span:hover img { transform: none; }
+}
 
 /* ---------- About / editorial ---------- */
 .timeline {
