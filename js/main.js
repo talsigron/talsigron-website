@@ -175,8 +175,7 @@
       el.dataset.lined = "1";
     }
     const lineTargets = $$("[data-split-lines], .section-head h2");
-    lineTargets.forEach((el) => wrapLines(el));
-    lineTargets.forEach((el) => {
+    const revealLines = (el) => {
       const inners = $$(".line-inner", el);
       if (!inners.length) return;
       const inHero = !!el.closest(".hero");
@@ -191,7 +190,19 @@
       };
       if (!inHero) vars.scrollTrigger = { trigger: el, start: "top 88%", once: true };
       gsap.to(inners, vars);
+    };
+    // Line breaks depend on the web font: split now if it is ready, else once it is (text already on screen stays as is)
+    document.body.offsetHeight;
+    const fontsReady = !document.fonts || document.fonts.status === "loaded";
+    const preset = lineTargets.filter((el) => el.querySelector(".line"));
+    const measured = lineTargets.filter((el) => !preset.includes(el));
+    const splitAll = (late) => measured.forEach((el) => {
+      if (late && el.getBoundingClientRect().top < window.innerHeight) return;
+      wrapLines(el);
+      revealLines(el);
     });
+    preset.forEach(revealLines);
+    if (fontsReady) splitAll(false); else document.fonts.ready.then(() => splitAll(true));
 
     // Work cards: subtle 3D tilt + sheen (desktop / fine pointer only)
     if (canHover) {

@@ -18,6 +18,7 @@ h1, h2 { font-weight: 800; letter-spacing: -0.035em; }
 h2 { font-size: clamp(2.2rem, 5vw, 4.1rem); line-height: 1.04; }
 /* full stop after the last line (headings are split into .line spans by main.js) */
 .section-head h2 .line:last-child .line-inner::after,
+.section-head h2:not([data-lined])::after,
 .story-split h2::after { content: "."; color: var(--terra); }
 .section-head { max-width: 54rem; }
 .hero h1 .dot { color: var(--terra-light); }
@@ -170,3 +171,28 @@ h2 { font-size: clamp(2.2rem, 5vw, 4.1rem); line-height: 1.04; }
 .about-play { background: none; border: 0; border-bottom: 1px solid rgba(246, 239, 228, 0.6); padding: 0 0 2px; color: var(--terra-ink); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .about-play::before { content: "▶ "; font-size: 0.8em; }
 .about-play:hover { color: #fff; border-color: #fff; }
+
+/* ---------- Service pages: calmer vertical rhythm (the gaps were 104-212px) ---------- */
+.page-service .page-hero { padding-bottom: 0; }
+.page-service .page-hero .lede { margin-bottom: 0; }
+.page-service .page-hero + .section { padding-top: 2.4rem; padding-bottom: 3.4rem; }
+.page-service .article-layout { padding-bottom: 0; }
+.page-service .article-layout p:last-child { margin-bottom: 0; }
+.page-service .article-layout + div { margin-top: 2.8rem !important; }
+.page-service .section > div + div { margin-top: 2.8rem !important; }
+.page-service .gallery-block:last-child { margin-bottom: 0; }
+.page-service .section h2 { margin-bottom: 0.55em; }
+.page-service .cta-band { padding: 3.6rem 0; }
+.page-service .site-footer { padding-top: 2.8rem; }
+@media (max-width: 699px) {
+  .page-service .page-hero + .section { padding-top: 1.6rem; padding-bottom: 2.4rem; }
+  .page-service .article-layout + div, .page-service .section > div + div { margin-top: 2.1rem !important; }
+  .page-service .gallery-block { margin-bottom: 2.6rem; }
+  .page-service .cta-band { padding: 2.8rem 0; }
+  .page-service .site-footer { padding-top: 2.4rem; }
+}
+
+/* ---------- Work page: a short note about when the films were made ---------- */
+.work-note { max-width: 58ch; margin: 1.1rem 0 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--terra); color: #4f483e; font-size: 1rem; line-height: 1.7; }
+.page-work .page-hero { padding-bottom: 0; }
+.page-work .page-hero + .section { padding-top: 2.2rem; }
