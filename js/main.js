@@ -662,23 +662,101 @@
     window.__pen = true;
     const html = document.documentElement;
     const stage = $(".pen-stage", root);
-    const replay = $(".pen-replay", root);
     const settle = () => html.classList.remove("pen-wait");
-    if (!stage || reduceMotion) { settle(); return; }
+
+    // The before/after examples take turns: the old conclusion leaves, a new notice arrives, the pen passes, the new conclusion lands.
+    const exs = $$(".pen-ex", root), afters = $$(".pen-after .pen-clear", root);
+    const N = Math.min(exs.length, afters.length);
+    const pauseBtn = $(".pen-pause", root), count = $(".pen-n", root);
+    let cur = Math.max(0, exs.findIndex((e) => e.classList.contains("is-on")));
+    let timer = 0, busy = false, waiting = false, paused = false, inView = true, hover = false;
+    const READ = 750, HOLD = 6200;
+    const mark = (list, i) => list.forEach((el, k) => {
+      el.classList.toggle("is-on", k === i);
+      if (k === i) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true");
+    });
+    const label = (i) => { if (count) count.textContent = i + 1 + "/" + N; };
+    const can = () => !paused && inView && !hover && !document.hidden && !root.classList.contains("is-playing");
+    const queue = (ms) => {
+      clearTimeout(timer);
+      waiting = false;
+      timer = setTimeout(() => { if (can()) go((cur + 1) % N); else waiting = true; }, ms);
+    };
+    const wake = () => { if (waiting && !busy && can()) queue(1500); };
+    const go = (i) => {
+      if (busy) return;
+      busy = true;
+      const ex = exs[i], af = afters[i];
+      afters.forEach((a) => a.classList.remove("is-on", "is-in"));
+      ex.classList.add("is-fresh");
+      mark(exs, i);
+      label(i);
+      setTimeout(() => {
+        ex.classList.remove("is-fresh");
+        setTimeout(() => {
+          af.classList.add("is-in");
+          mark(afters, i);
+          cur = i;
+          busy = false;
+          queue(HOLD);
+        }, $$(".w", ex).length * 30 + 380);
+      }, READ);
+    };
+    const rotate = (first) => {
+      if (N < 2 || !pauseBtn) return;
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.classList.toggle("is-paused", paused);
+        pauseBtn.setAttribute("aria-label", paused ? "להמשיך בהחלפת הדוגמאות" : "לעצור את החלפת הדוגמאות");
+        if (paused) { clearTimeout(timer); waiting = true; } else wake();
+      });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((en) => { inView = en[0].isIntersecting; wake(); }, { threshold: 0.2 }).observe($(".pen-final", root));
+      }
+      document.addEventListener("visibilitychange", wake);
+      if (window.matchMedia("(hover: hover)").matches) {
+        [$(".pen-paper", root), $(".pen-after", root)].forEach((el) => {
+          el.addEventListener("mouseenter", () => { hover = true; });
+          el.addEventListener("mouseleave", () => { hover = false; wake(); });
+        });
+      }
+      queue(first);
+    };
+    if (reduceMotion) {
+      // no movement: the same button simply shows the next example
+      if (N > 1 && pauseBtn) {
+        pauseBtn.hidden = false;
+        pauseBtn.classList.add("is-step");
+        pauseBtn.setAttribute("aria-label", "לדוגמה הבאה");
+        pauseBtn.addEventListener("click", () => { cur = (cur + 1) % N; mark(exs, cur); mark(afters, cur); label(cur); });
+      }
+      settle();
+      return;
+    }
+    if (!stage) { settle(); rotate(4500); return; }
     let seen = false;
     try { seen = sessionStorage.getItem("pen") === "1"; sessionStorage.setItem("pen", "1"); } catch (e) {}
-    let W = [], raf = 0, built = false;
+    let W = [], raf = 0, built = false, rotating = false;
     const q = (c) => $(c, stage);
     const cl = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
     const io = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
     const build = () => {
       if (built) return;
       built = true;
-      const doc = q(".pen-doc");
-      doc.innerHTML = (stage.dataset.text || "").split(" ").map((w) => {
-        const k = w.charAt(0) === "*";
-        return '<span class="w' + (k ? " k" : "") + '">' + w.replace("*", "") + "<i></i></span>";
-      }).join(" ");
+      // the play uses the example that is on the page right now
+      const doc = q(".pen-doc"), ex = exs[cur];
+      doc.textContent = "";
+      $$(".w", ex).forEach((w, i) => {
+        const s = document.createElement("span");
+        s.className = "w" + (w.classList.contains("k") ? " k" : "");
+        s.textContent = w.textContent;
+        s.appendChild(document.createElement("i"));
+        if (i) doc.appendChild(document.createTextNode(" "));
+        doc.appendChild(s);
+      });
+      const h = $(".hand", ex);
+      if (h) q(".hand").textContent = h.textContent;
       W = $$(".w", doc);
     };
     const END = 5.6;
@@ -704,7 +782,7 @@
       root.classList.remove("is-playing");
       root.classList.add("is-revealing");
       settle();
-      if (replay) replay.hidden = false;
+      if (!rotating) { rotating = true; rotate(HOLD); }
     };
     const play = () => {
       build();
@@ -723,8 +801,7 @@
       raf = requestAnimationFrame(loop);
     };
     stage.addEventListener("click", finish);
-    if (replay) replay.addEventListener("click", play);
-    if (seen) { settle(); if (replay) replay.hidden = false; return; }
+    if (seen) { settle(); rotating = true; rotate(4500); return; }
     const start = () => { if (!root.classList.contains("is-playing") && !root.classList.contains("is-revealing")) play(); };
     if (document.fonts && document.fonts.ready) {
       Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(start);

@@ -27,27 +27,64 @@
 }
 .pen-tag { font-size: 0.76rem; letter-spacing: 0.16em; font-weight: 700; color: var(--terra); margin: 0 0 5px; line-height: 1.5; }
 .pen-before { margin: 0; font-size: 0.9rem; line-height: 1.62; color: #766e62; }
-.pen-before s { text-decoration: line-through; text-decoration-color: var(--terra); text-decoration-thickness: 2px; }
-.pen-before b { color: var(--text); font-weight: 800; box-shadow: inset 0 -2px 0 var(--terra); }
-.pen-paper .hand { margin: 7px 0 0; font-size: 1.5rem; transform: rotate(-2deg); transform-origin: right center; }
-.pen-eg { position: absolute; inset-inline-end: 14px; top: 13px; margin: 0; font-size: 0.72rem; color: #766e62; }
+/* every word carries its own pen stroke, so the stroke can be drawn again each time the example changes */
+.pen-before .w { display: inline-block; position: relative; transition: color 0.25s ease calc(var(--i) * 30ms); }
+.pen-before .w i { position: absolute; right: -0.03em; left: -0.3em; top: 55%; height: 2px; border-radius: 2px; background: var(--terra); transform-origin: right; transition: transform 0.2s ease calc(var(--i) * 30ms); }
+.pen-before .w.e i { left: -0.03em; }
+.pen-before .w.k { color: var(--text); font-weight: 800; }
+.pen-before .w.k i { top: auto; bottom: 0.06em; }
+.pen-paper .hand { margin: 7px 0 0; font-size: 1.5rem; transform: rotate(-2deg); transform-origin: right center; clip-path: inset(-20px); transition: clip-path 0.55s var(--ease) calc(var(--n) * 30ms + 0.1s); }
+.pen-eg { position: absolute; inset-inline-end: 12px; top: 8px; margin: 0; display: flex; align-items: center; gap: 7px; font-size: 0.72rem; color: #766e62; }
+.pen-n { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.pen-pause {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 50%; background: none; color: var(--terra); cursor: pointer;
+}
+.pen-pause::after { content: ""; position: absolute; inset: -8px; }
+.pen-pause:hover { border-color: var(--terra); }
+.pen-pause[hidden] { display: none; }
+.pen-pause svg { display: block; fill: currentColor; }
+.pen-pause .i-play, .pen-pause .i-next, .pen-pause.is-paused .i-pause, .pen-pause.is-step .i-pause { display: none; }
+.pen-pause.is-paused .i-play, .pen-pause.is-step .i-next { display: block; }
+/* the examples share one cell, so the block keeps the height of the longest and nothing below it moves */
+.pen-set { display: grid; }
+.pen-set > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.35s ease; }
+.pen-set > :not(.is-on) { visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.pen-ex.is-fresh .w { color: var(--text); transition: none; }
+.pen-ex.is-fresh .w i { transform: scaleX(0); transition: none; }
+.pen-ex.is-fresh .hand { clip-path: inset(-20px -20px -20px 105%); transition: none; }
+.pen-clear.is-in span { animation: penLine 0.6s var(--ease) both; }
+.pen-clear.is-in span + span { animation-delay: 0.11s; }
+.pen-clear.is-in span + span + span { animation-delay: 0.22s; }
+@keyframes penLine { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 .pen-clear {
   font-family: var(--display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.07;
-  font-size: clamp(2.15rem, 9.6vw, 4.9rem); margin: 0; color: var(--text);
+  /* three written lines per example; the size follows the column so the longest line (9.45em) always fits */
+  font-size: clamp(1.7rem, calc((100vw - 2.4rem) / 9.85), 4.9rem); margin: 0; color: var(--text);
 }
 .pen-clear span { display: block; }
 .pen-say { border-top: 1px solid var(--line); padding-top: 1.2rem; }
 .pen-say h1 { font-size: clamp(1.5rem, 5.6vw, 2.5rem); line-height: 1.16; margin: 0 0 0.45em; letter-spacing: -0.03em; }
-.pen-by { color: var(--muted); margin: 0 0 1.15rem; line-height: 1.5; }
+.pen-by { color: var(--muted); margin: 0 0 0.85rem; line-height: 1.5; }
 .pen-by span { display: block; }
+/* the studio, said out loud in the first screen */
+.pen-studio { margin: 0 0 1.2rem; }
+.pen-studio-tag { display: block; font-size: 0.76rem; letter-spacing: 0.1em; font-weight: 700; color: var(--terra); line-height: 1.5; }
+.pen-studio strong { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(1.06rem, 4.5vw, 1.4rem); letter-spacing: -0.015em; line-height: 1.35; color: var(--text); }
+.pen-studio strong i { font-style: normal; color: var(--terra); margin: 0 0.42em; }
 .pen .btn-ghost { color: var(--text); border-color: var(--line-2); }
 .pen .btn-ghost:hover { border-color: var(--terra); color: var(--terra); }
-.pen-replay {
-  display: inline-block; margin-top: 1.1rem; padding: 0 0 2px; background: none; border: 0;
-  border-bottom: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: 0.88rem; cursor: pointer;
+/* phones: the studio line joined the first screen, so the spacing gives back its height */
+@media (max-width: 699px) {
+  .pen { padding-top: 0.85rem; }
+  .pen-final { gap: 1.05rem; }
+  .pen-paper { padding: 11px 15px 12px; }
+  .pen-paper .hand { margin-top: 4px; }
+  .pen-eg { top: 6px; }
+  .pen-say { padding-top: 0.95rem; }
+  .pen-by { margin-bottom: 0.6rem; }
+  .pen-studio { margin-bottom: 1rem; }
 }
-.pen-replay:hover { color: var(--terra); border-color: var(--terra); }
-.pen-replay[hidden] { display: none; }
 @media (min-width: 980px) {
   .pen-final {
     grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
@@ -59,7 +96,7 @@
   .pen-paper { grid-area: paper; align-self: center; padding: 26px 28px 30px; transform: rotate(-1.2deg); }
   .pen-before { font-size: 1.1rem; line-height: 1.7; }
   .pen-paper .hand { font-size: 2.1rem; margin-top: 14px; }
-  .pen-eg { top: 26px; inset-inline-end: 28px; }
+  .pen-eg { top: 20px; inset-inline-end: 24px; font-size: 0.78rem; }
   .pen-by span { display: inline; }
   .pen-clear { font-size: clamp(3rem, 5vw, 4.5rem); }
 }
