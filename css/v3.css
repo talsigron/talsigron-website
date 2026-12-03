@@ -398,16 +398,23 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
 .topics .filter-btn.active .filter-count { background: none; color: var(--terra); }
 .topics .filter-btn:active { transform: scale(0.97); }
 .topics .filter-btn:focus-visible { outline: 2px solid var(--terra-ink); outline-offset: 2px; }
+/* seven topics: "all" is a full row on phones and a double cell on tablets, so every row stays full */
+@media (max-width: 699px) {
+  .topics .filter-btn:first-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; min-height: 0; padding: 9px 12px 10px; }
+}
 @media (min-width: 700px) {
   .topics { padding: 18px 18px 18px; }
   .topics-head { padding: 2px 4px 14px; }
   .topics-lead { font-size: 1.4rem; }
-  .topics .filters { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .topics .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .topics .filter-btn:first-child { grid-column: span 2; }
   .topics .filter-btn { min-height: 122px; padding: 14px 14px 15px; font-size: 0.95rem; }
   .topics .filter-count { font-size: 2.7rem; }
 }
 @media (min-width: 1100px) {
   .topics { padding: 22px 22px 22px; }
+  .topics .filters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .topics .filter-btn:first-child { grid-column: auto; }
   .topics .filter-btn { min-height: 142px; padding: 16px 18px 17px; font-size: 1.04rem; }
   .topics .filter-count { font-size: 3.4rem; }
 }
