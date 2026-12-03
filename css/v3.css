@@ -111,13 +111,20 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
 .side { margin: 0; display: grid; grid-template-columns: 46% 1fr; gap: 16px; align-items: center; }
 .side img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--r-md); }
 .side strong { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(1.75rem, 6.4vw, 2.5rem); color: var(--terra); letter-spacing: -0.03em; line-height: 1.1; }
-.side span { display: block; margin-top: 5px; line-height: 1.35; }
-.sides-so { font-size: clamp(1.14rem, 2.5vw, 1.75rem); font-weight: 600; line-height: 1.45; margin: 1.3rem 0 0; max-width: 34ch; }
+.side span { display: block; margin-top: 5px; line-height: 1.35; text-wrap: balance; }
+.sides-so { font-size: clamp(1.14rem, 2.5vw, 1.75rem); font-weight: 600; line-height: 1.45; margin: 1.3rem 0 0; max-width: 34ch; text-wrap: balance; }
 @media (min-width: 700px) {
-  .sides-grid { grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  .side { grid-template-columns: 1fr; gap: 14px; align-items: start; }
-  .side img { aspect-ratio: 4 / 3; }
-  .sides-so { margin-top: 2.2rem; }
+  .sides-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .side { grid-template-columns: 1fr; gap: 12px; align-items: start; align-content: start; }
+  .side strong { font-size: 1.9rem; }
+  .side span { font-size: 0.95rem; }
+  .sides-so { margin-top: 2.2rem; max-width: 40ch; }
+}
+@media (min-width: 1000px) {
+  .sides-grid { gap: 22px; }
+  .side { gap: 14px; }
+  .side strong { font-size: 2.5rem; }
+  .side span { font-size: 1rem; }
 }
 
 /* who I am: a shorter terracotta band, the portrait stays */
@@ -368,3 +375,15 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
   .topics .filter-count { font-size: 3.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .topics .filter-btn { transition: none; } }
+
+/* ================= Story page: tighter rhythm (no dead gaps between the opening, the first paragraph and the timeline) ================= */
+.page-about .page-hero { padding-bottom: 0; }
+.page-about .page-hero .lede { margin-bottom: 0; }
+.page-about .page-hero + .section { padding-top: 2.2rem; }
+.page-about .article-layout { padding-bottom: 0; max-width: 760px; }
+.page-about .article-layout p:last-child { margin-bottom: 0; }
+.page-about .timeline { margin-top: 2.6rem; }
+@media (max-width: 699px) {
+  .page-about .page-hero + .section { padding-top: 1.5rem; }
+  .page-about .timeline { margin-top: 2.2rem; gap: 2.8rem; }
+}
