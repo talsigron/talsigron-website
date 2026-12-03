@@ -19,9 +19,14 @@
     })
   );
 
+  document.documentElement.classList.add("js");
+
   // Sticky header treatment on scroll
   const header = $(".site-header");
   if (header) {
+    const setHdr = () => document.documentElement.style.setProperty("--hdr", header.offsetHeight + "px");
+    setHdr();
+    window.addEventListener("resize", setHdr, { passive: true });
     const onHdr = () => header.classList.toggle("is-scrolled", window.scrollY > 16);
     window.addEventListener("scroll", onHdr, { passive: true });
     onHdr();
@@ -90,6 +95,21 @@
   if (!reduceData) {
     loadHeroLoop(isDesktop ? $("#heroVideoDesktop") : $("#heroVideoMobile"));
   }
+  const film = $(".film-video");
+  if (film && !reduceData) {
+    film.dataset.src = isDesktop ? film.dataset.srcDesktop : film.dataset.srcMobile;
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { near.disconnect(); loadHeroLoop(film); }
+      }, { threshold: 0.35 });
+      near.observe(film);
+      const seen = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!film.dataset.loaded) return;
+        if (e.isIntersecting) { const pr = film.play(); if (pr && pr.catch) pr.catch(() => {}); } else film.pause();
+      }), { threshold: 0.05 });
+      seen.observe(film);
+    } else loadHeroLoop(film);
+  }
 
   // Gentle scroll decoration only. Normal scrolling — no Lenis, no pins, no scrub.
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -127,7 +147,8 @@
     }
 
     const revealSelector = ".work-tile, .service-row, .svc-card, .value-item, .stat, .article-card, .figure-row, .tl-item, .page-hero, .section-head, .story-split, .cta-band";
-    const revealEls = $$(revealSelector).filter((el) => !el.parentElement || !el.parentElement.closest(revealSelector));
+    const revealEls = $$(revealSelector).filter((el) => !el.parentElement || !el.parentElement.closest(revealSelector))
+      .filter((el) => !(el.classList.contains("work-tile") && el.offsetParent === null));
     revealEls.forEach((el, i) => {
       gsap.from(el, {
         y: isDesktop ? 42 : 20,
@@ -296,8 +317,81 @@
       const show = category === "all" || item.classList.contains(category);
       item.classList.toggle("hide", !show);
     });
+    if (window.syncYears) window.syncYears(category);
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
+
+  // Work page: films by year. Each year shows its lead film and a few more; the rest open on demand.
+  const yearsRoot = $("#videoYears");
+  if (yearsRoot) {
+    const wrap = yearsRoot.closest(".works-years");
+    const groups = $$(".year-group", yearsRoot);
+    const rail = $$(".year-rail a");
+    const wide = window.matchMedia("(min-width: 1100px)");
+    const plural = (n) => (n === 1 ? "סרטון אחד" : n + " סרטונים");
+    groups.forEach((g) => {
+      g._tiles = $$(".year-grid > .work-tile", g);
+      g._lead = g._tiles.find((t) => t.classList.contains("is-lead"));
+      g._btn = $(".year-more", g);
+      g._count = $(".year-count", g);
+      if (g._btn) g._btn.addEventListener("click", () => {
+        const open = !g.classList.contains("is-open");
+        g.classList.toggle("is-open", open);
+        label(g);
+        if (!open && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block: "start" });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      });
+    });
+    function label(g) {
+      if (!g._btn) return;
+      const filtering = wrap.classList.contains("is-filtering");
+      const extra = g._tiles.length - (wide.matches ? 6 : 5);
+      const open = g.classList.contains("is-open");
+      g._btn.hidden = filtering || extra <= 0;
+      g._btn.setAttribute("aria-expanded", open ? "true" : "false");
+      g._btn.textContent = open ? "להציג פחות" : "עוד " + extra + " מ-" + g.dataset.year;
+    }
+    let markYear = null;
+    window.syncYears = (category) => {
+      const filtering = category !== "all";
+      wrap.classList.toggle("is-filtering", filtering);
+      let any = 0;
+      groups.forEach((g, i) => {
+        const n = g._tiles.filter((t) => !t.classList.contains("hide")).length;
+        any += n;
+        g.hidden = n === 0;
+        if (g._lead) g._lead.classList.toggle("is-lead", !filtering);
+        if (g._count) g._count.textContent = plural(n);
+        if (rail[i]) rail[i].classList.toggle("is-empty", n === 0);
+        label(g);
+      });
+      const empty = $(".years-empty", yearsRoot);
+      if (empty) empty.hidden = any > 0;
+      if (markYear) markYear();
+    };
+    groups.forEach(label);
+    const onWide = () => groups.forEach(label);
+    if (wide.addEventListener) wide.addEventListener("change", onWide); else if (wide.addListener) wide.addListener(onWide);
+    if (rail.length) {
+      let cur = -1, tick = 0;
+      const mark = () => {
+        tick = 0;
+        const line = window.innerHeight * 0.4;
+        let i = -1;
+        groups.forEach((g, k) => { if (g.offsetParent !== null && (i < 0 || g.getBoundingClientRect().top <= line)) i = k; });
+        if (i < 0 || i === cur) return;
+        const first = cur < 0;
+        cur = i;
+        rail.forEach((a, k) => a.classList.toggle("is-on", k === i));
+        const on = rail[i], box = on.parentElement, r = on.getBoundingClientRect();
+        // keep the chip in view inside the rail, but never move the page itself
+        if (!first && box.scrollWidth > box.clientWidth && r.top >= 0 && r.bottom <= window.innerHeight) on.scrollIntoView({ inline: "center", block: "nearest" });
+      };
+      markYear = mark;
+      window.addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(mark); }, { passive: true });
+      mark();
+    }
+  }
 
   const applyWorkHash = () => {
     const cat = (location.hash || "").replace(/^#/, "");
@@ -541,8 +635,8 @@
           form.reset();
         } else if (res.ok) {
           setStatus(
-            "ok",
-            "אם זו הפנייה הראשונה מהשרת הזה, ייתכן שתתקבל אצל טל הודעת אישור במייל. בינתיים אפשר גם לשלוח בוואטסאפ."
+            "err",
+            "לא בטוח שההודעה הגיעה. כדי שלא תלך לאיבוד, שלחו אותה בוואטסאפ או התקשרו: 050-4226622."
           );
         } else {
           throw new Error("bad status");
@@ -560,6 +654,139 @@
       }
     });
   };
+
+  // Home: the editor's pen. The page itself is the finished state; the short play runs once per visit.
+  (function pen() {
+    const root = $("#pen");
+    if (!root) return;
+    window.__pen = true;
+    const html = document.documentElement;
+    const stage = $(".pen-stage", root);
+    const replay = $(".pen-replay", root);
+    const settle = () => html.classList.remove("pen-wait");
+    if (!stage || reduceMotion) { settle(); return; }
+    let seen = false;
+    try { seen = sessionStorage.getItem("pen") === "1"; sessionStorage.setItem("pen", "1"); } catch (e) {}
+    let W = [], raf = 0, built = false;
+    const q = (c) => $(c, stage);
+    const cl = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const io = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const build = () => {
+      if (built) return;
+      built = true;
+      const doc = q(".pen-doc");
+      doc.innerHTML = (stage.dataset.text || "").split(" ").map((w) => {
+        const k = w.charAt(0) === "*";
+        return '<span class="w' + (k ? " k" : "") + '">' + w.replace("*", "") + "<i></i></span>";
+      }).join(" ");
+      W = $$(".w", doc);
+    };
+    const END = 5.6;
+    const render = (t) => {
+      const S = 1.1, E = 3.3, n = W.length;
+      q(".e1").style.opacity = 1 - cl(t, 0.9, 1.2);
+      q(".e2").style.opacity = cl(t, 1.1, 1.4);
+      W.forEach((w, i) => {
+        const a = S + ((E - S) * i) / n, p = cl(t, a, a + 0.16), k = w.classList.contains("k");
+        w.firstElementChild.style.transform = "scaleX(" + io(p) + ")";
+        w.style.color = k || p === 0 ? "" : "rgb(" + ((28 + p * 90) | 0) + "," + ((26 + p * 84) | 0) + "," + ((22 + p * 76) | 0) + ")";
+        w.style.fontWeight = k && p > 0.5 ? 800 : "";
+      });
+      const h = io(cl(t, 3.5, 4.5)), hand = q(".hand");
+      hand.style.clipPath = "inset(-20px -20px -20px " + (1 - h) * 105 + "%)";
+      hand.style.opacity = h > 0 ? 1 : 0;
+      stage.style.opacity = 1 - cl(t, END - 0.4, END);
+    };
+    const finish = () => {
+      cancelAnimationFrame(raf);
+      stage.hidden = true;
+      stage.style.opacity = "";
+      root.classList.remove("is-playing");
+      root.classList.add("is-revealing");
+      settle();
+      if (replay) replay.hidden = false;
+    };
+    const play = () => {
+      build();
+      root.classList.remove("is-revealing");
+      root.classList.add("is-playing");
+      stage.hidden = false;
+      settle();
+      const t0 = performance.now();
+      const loop = (now) => {
+        const t = (now - t0) / 1000;
+        if (t >= END) { finish(); return; }
+        render(t);
+        raf = requestAnimationFrame(loop);
+      };
+      render(0);
+      raf = requestAnimationFrame(loop);
+    };
+    stage.addEventListener("click", finish);
+    if (replay) replay.addEventListener("click", play);
+    if (seen) { settle(); if (replay) replay.hidden = false; return; }
+    const start = () => { if (!root.classList.contains("is-playing") && !root.classList.contains("is-revealing")) play(); };
+    if (document.fonts && document.fonts.ready) {
+      Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(start);
+    } else start();
+  })();
+
+  // Home: one situation open at a time (browsers without <details name>)
+  const sits = $$("details.sit");
+  sits.forEach((d) => d.addEventListener("toggle", () => {
+    if (d.open) sits.forEach((o) => { if (o !== d) o.open = false; });
+  }));
+
+  // Strategy page: keep the first-hour sheet on the phone (share sheet where there is one, plain download elsewhere)
+  $$("[data-save-sheet]").forEach((a) => a.addEventListener("click", async (e) => {
+    if (!navigator.canShare || !window.fetch) return;
+    e.preventDefault();
+    try {
+      const blob = await (await fetch(a.href)).blob();
+      const file = new File([blob], "first-hour.png", { type: blob.type || "image/png" });
+      if (!navigator.canShare({ files: [file] })) throw new Error("no files");
+      await navigator.share({ files: [file], title: "השעה הראשונה" });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      const l = document.createElement("a");
+      l.href = a.href; l.download = "first-hour.png";
+      document.body.appendChild(l); l.click(); l.remove();
+    }
+  }));
+
+  // A short voice note from Tal. Nothing shows until a real recording is listed here:
+  // "page-name.html": { src: "audio/....mp3", label: "טל, 20 שניות" }
+  const VOICE = {};
+  (function voice() {
+    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const v = VOICE[page] || (window.TAL_VOICE || {})[page];
+    const host = $("[data-voice]") || $(".page-hero") || $(".pen-say");
+    if (!v || !v.src || !host) return;
+    const audio = new Audio();
+    audio.preload = "none";
+    audio.src = v.src;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "voice";
+    btn.setAttribute("aria-label", "להשמיע הקלטה קצרה של טל");
+    btn.innerHTML = '<span class="voice-ic" aria-hidden="true">▶</span><span>לשמוע את טל</span><span class="voice-bar" aria-hidden="true"><i></i></span><small>' + (v.label || "טל, כמה שניות") + "</small>";
+    const ic = btn.firstElementChild, bar = $(".voice-bar i", btn);
+    btn.addEventListener("click", () => { if (audio.paused) { const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {}); } else audio.pause(); });
+    audio.addEventListener("play", () => { ic.textContent = "❚❚"; });
+    audio.addEventListener("pause", () => { ic.textContent = "▶"; });
+    audio.addEventListener("ended", () => { ic.textContent = "▶"; bar.style.width = "0"; });
+    audio.addEventListener("timeupdate", () => { if (audio.duration) bar.style.width = (100 * audio.currentTime) / audio.duration + "%"; });
+    host.appendChild(btn);
+  })();
+
+  // Phones: while reading down the page only the WhatsApp button stays; the accessibility button returns on the way up
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    document.body.classList.toggle("fabs-min", y > lastY && y > 300);
+    lastY = y;
+  }, { passive: true });
 
   document.addEventListener("DOMContentLoaded", () => {
     if ($("#contactForm")) window.initContactForm("contactForm");
