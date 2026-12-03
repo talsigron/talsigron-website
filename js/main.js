@@ -395,7 +395,7 @@
 
   const applyWorkHash = () => {
     const cat = (location.hash || "").replace(/^#/, "");
-    if (!["all", "community", "crisis", "social", "events", "sport", "politics"].includes(cat)) return;
+    if (!["all", "community", "crisis", "social", "animation", "events", "sport", "politics"].includes(cat)) return;
     const btn = Array.from(document.querySelectorAll(".filter-btn")).find((b) =>
       (b.getAttribute("onclick") || "").includes("'" + cat + "'")
     );

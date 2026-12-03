@@ -424,3 +424,30 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
   .page-about .page-hero + .section { padding-top: 1.5rem; }
   .page-about .timeline { margin-top: 2.2rem; gap: 2.8rem; }
 }
+
+
+/* Videos attached to a stills project (e.g. yes Phuket) */
+.project-videos { margin-top: 1.6rem; }
+.project-videos-label {
+  margin: 0 0 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--accent, var(--terra, #8a4b32));
+}
+.project-videos .work-grid { grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 700px) {
+  .project-videos .work-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .project-videos .work-tile .work-tile-inner { background: transparent; border-radius: 0; overflow: visible; }
+  .project-videos .work-tile .work-thumb { border-radius: 14px; }
+  .project-videos .work-tile .work-meta { position: static; background: none; padding: 8px 2px 0; color: var(--text); }
+  .project-videos .work-tile .work-cat { color: var(--terra, #8a4b32); letter-spacing: 0.03em; font-size: 0.72rem; margin-bottom: 2px; }
+  .project-videos .work-tile h3 { color: var(--text); font-size: 0.98rem; line-height: 1.25; margin-bottom: 2px; }
+  .project-videos .work-tile .sub { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+  .project-videos .work-tile .work-shine { display: none; }
+}
+.project-videos .work-tile.is-vertical .work-thumb img,
+.project-videos .work-tile.is-vertical:hover .work-thumb img {
+  transform: scale(3.25);
+  transform-origin: 50% var(--oy, 40%);
+}
