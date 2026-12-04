@@ -7,7 +7,9 @@
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://img.youtube.com https://i.ytimg.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.co.il; media-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://td.doubleclick.net https://www.googletagmanager.com; connect-src 'self' https://formsubmit.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.co.il; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
       ]
     },
     {
@@ -20,35 +22,5 @@
   "redirects": [
     { "source": "/workshops.html", "destination": "/", "permanent": true },
     { "source": "/articles.html", "destination": "/magazine.html", "permanent": true }
-  ],
-  "rewrites": [
-    {
-      "source": "/_next/:path*",
-      "destination": "https://yasmin-tor.vercel.app/_next/:path*"
-    },
-    {
-      "source": "/mentanail",
-      "destination": "https://yasmin-tor.vercel.app/mentanail"
-    },
-    {
-      "source": "/mentanail/:path*",
-      "destination": "https://yasmin-tor.vercel.app/mentanail/:path*"
-    },
-    {
-      "source": "/180studio",
-      "destination": "https://yasmin-tor.vercel.app/180studio"
-    },
-    {
-      "source": "/180studio/:path*",
-      "destination": "https://yasmin-tor.vercel.app/180studio/:path*"
-    },
-    {
-      "source": "/yasmin-tor",
-      "destination": "https://yasmin-tor.vercel.app/"
-    },
-    {
-      "source": "/yasmin-tor/:path*",
-      "destination": "https://yasmin-tor.vercel.app/:path*"
-    }
   ]
 }

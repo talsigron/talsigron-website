@@ -593,11 +593,17 @@
     const payload = () => {
       const data = new FormData(form);
       return {
-        name: (data.get("name") || "").toString().trim(),
-        phone: (data.get("phone") || "").toString().trim(),
-        message: (data.get("message") || "").toString().trim(),
+        name: (data.get("name") || "").toString().trim().slice(0, 80),
+        phone: (data.get("phone") || "").toString().trim().slice(0, 30),
+        message: (data.get("message") || "").toString().trim().slice(0, 3000),
       };
     };
+
+    // Spam guards. People never see the trap field, scripts that fill every field do. And one send per half minute.
+    const trapped = () => { const t = form.querySelector("[name='fax_number']"); return !!(t && t.value); };
+    const PAUSE = 30000;
+    let lastSent = 0;
+    try { lastSent = +sessionStorage.getItem("formSent") || 0; } catch (e) {}
 
     const waBtn = form.querySelector("[data-send='whatsapp']");
     if (waBtn) {
@@ -614,6 +620,8 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
+      if (trapped()) { setStatus("err", "לא הצלחנו לשלוח דרך השרת. אפשר לשלוח בוואטסאפ או להתקשר: 050-4226622."); return; }
+      if (Date.now() - lastSent < PAUSE) { setStatus("ok", "ההודעה הקודמת נשלחה. אפשר לשלוח עוד אחת בעוד חצי דקה."); return; }
       const p = payload();
       const submitBtn = form.querySelector("[type='submit']");
       if (submitBtn) submitBtn.disabled = true;
@@ -633,6 +641,8 @@
         if (res.ok && (json.success === "true" || json.success === true)) {
           setStatus("ok", "ההודעה נשלחה. אחזור אליכם בהקדם.");
           form.reset();
+          lastSent = Date.now();
+          try { sessionStorage.setItem("formSent", String(lastSent)); } catch (e) {}
         } else if (res.ok) {
           setStatus(
             "err",

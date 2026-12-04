@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=20261201v13">
-  <link rel="stylesheet" href="css/refresh.css?v=20261203v18">
-  <link rel="stylesheet" href="css/v3.css?v=20261203v18">
+  <link rel="stylesheet" href="css/refresh.css?v=20261204v19">
+  <link rel="stylesheet" href="css/v3.css?v=20261204v19">
   
 </head>
 <body class="page-inner">
@@ -49,11 +49,12 @@
     <form class="contact-form" id="contactForm">
       <div id="formStatus" class="form-status" role="status"></div>
       <label for="name">שם מלא</label>
-      <input id="name" name="name" type="text" required autocomplete="name">
+      <input id="name" name="name" type="text" required autocomplete="name" maxlength="80">
       <label for="phone">מספר טלפון</label>
-      <input id="phone" name="phone" type="tel" required autocomplete="tel">
+      <input id="phone" name="phone" type="tel" required autocomplete="tel" maxlength="30">
       <label for="message">איך אוכל לעזור?</label>
-      <textarea id="message" name="message" rows="5" required></textarea>
+      <textarea id="message" name="message" rows="5" required maxlength="3000"></textarea>
+      <div class="hp" aria-hidden="true"><label for="fax_number">פקס (להשאיר ריק)</label><input id="fax_number" name="fax_number" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="consent">
         <input type="checkbox" id="privacyConsent" required>
         <span>אני מסכים/ה ל<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> ולשמירת הפרטים שלי לצורך יצירת קשר חוזרת</span>
@@ -125,8 +126,8 @@
   <button class="modal-close" type="button" onclick="closeModal()" aria-label="סגירה">×</button>
   <div class="video-container"><iframe id="videoIframe" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="נגן יוטיוב"></iframe></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-<script src="js/main.js?v=20261203v18" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
+<script src="js/main.js?v=20261204v19" defer></script>
 </body>
 </html>

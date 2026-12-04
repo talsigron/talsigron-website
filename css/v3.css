@@ -431,3 +431,6 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
   .page-about .page-hero + .section { padding-top: 1.5rem; }
   .page-about .timeline { margin-top: 2.2rem; gap: 2.8rem; }
 }
+
+/* ================= Contact form: a field people never see; scripts that fill every field give themselves away ================= */
+.contact-form .hp { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
