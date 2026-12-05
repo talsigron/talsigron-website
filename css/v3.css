@@ -436,12 +436,10 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
 .contact-form .hp { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* ================= Reading frame: a terracotta line around the screen that closes at the bottom of the page ================= */
-/* Phone screens are rounded (up to about 62pt on the large iPhones): the line's corners must be wider than that or the glass hides them.
+/* Phones get a 38px corner. On 5.12 Tal chose it over the wider 64px one, knowing that the rounded glass of large iPhones hides part of the line in the corners.
    It sits under the floating buttons (1200) and over the header (1000). */
 .read-frame { --rf-w: 3px; --rf-r: 10px; position: fixed; inset: 0; z-index: 1100; pointer-events: none; }
-@media (pointer: coarse) { .read-frame { --rf-r: 64px; } }
-/* On phones the wider corner passes close to the WhatsApp button: the buttons move 5px in, so the line runs clear of them */
-@media (pointer: coarse) and (max-width: 699px) { .whatsapp-fab { left: 17px; bottom: 19px; } .acc-fab { left: 18px; bottom: 75px; } .acc-menu { bottom: 121px; } }
+@media (pointer: coarse) { .read-frame { --rf-r: 38px; } }
 .read-frame svg { position: absolute; inset: 0; display: block; overflow: visible; }
 .read-frame path { fill: none; stroke: var(--accent); stroke-width: var(--rf-w); stroke-linecap: butt; stroke-linejoin: round; }
 .read-frame.is-off { display: none; }

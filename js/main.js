@@ -876,8 +876,7 @@
   }, { passive: true });
 
   // Reading frame: a thin terracotta line runs around the screen as the page is read and closes at the bottom.
-  // It starts at the top right and goes left, the way Hebrew is read. Phones get round corners a little wider than the screen's own,
-  // so the glass does not hide the line in the corners; desktop gets a slight one.
+  // It starts at the top right and goes left, the way Hebrew is read. Phones get round corners (38px, Tal's choice), desktop a slight one.
   (function () {
     const NS = "http://www.w3.org/2000/svg";
     const box = document.createElement("div");
@@ -896,7 +895,7 @@
       if (!W || !H) return;
       const sw = parseFloat(getComputedStyle(box).getPropertyValue("--rf-w")) || 3;
       const i = sw / 2;
-      const cr = parseFloat(getComputedStyle(box).getPropertyValue("--rf-r")) || (coarse.matches ? 64 : 10);
+      const cr = parseFloat(getComputedStyle(box).getPropertyValue("--rf-r")) || (coarse.matches ? 38 : 10);
       const r = Math.max(0, Math.min(cr, (W - 2 * i) / 2, (H - 2 * i) / 2));
       const x0 = i, x1 = W - i, y0 = i, y1 = H - i;
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
