@@ -434,3 +434,20 @@ html.pen-wait .pen-final { animation: penSafety 0s 9s forwards; }
 
 /* ================= Contact form: a field people never see; scripts that fill every field give themselves away ================= */
 .contact-form .hp { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ================= Reading frame: a terracotta line around the screen that closes at the bottom of the page ================= */
+/* Phone screens are rounded (up to about 62pt on the large iPhones): the line's corners must be wider than that or the glass hides them.
+   It sits under the floating buttons (1200) and over the header (1000). */
+.read-frame { --rf-w: 3px; --rf-r: 10px; position: fixed; inset: 0; z-index: 1100; pointer-events: none; }
+@media (pointer: coarse) { .read-frame { --rf-r: 64px; } }
+/* On phones the wider corner passes close to the WhatsApp button: the buttons move 5px in, so the line runs clear of them */
+@media (pointer: coarse) and (max-width: 699px) { .whatsapp-fab { left: 17px; bottom: 19px; } .acc-fab { left: 18px; bottom: 75px; } .acc-menu { bottom: 121px; } }
+.read-frame svg { position: absolute; inset: 0; display: block; overflow: visible; }
+.read-frame path { fill: none; stroke: var(--accent); stroke-width: var(--rf-w); stroke-linecap: butt; stroke-linejoin: round; }
+.read-frame.is-off { display: none; }
+@media print { .read-frame { display: none; } }
+
+/* ================= Articles: one key sentence, a soft terracotta marker under the lower part of the line ================= */
+mark.key { color: inherit; background-color: transparent; background-image: linear-gradient(rgba(226, 167, 137, .5), rgba(226, 167, 137, .5)); background-repeat: no-repeat; background-position: 100% 86%; background-size: 100% 44%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em; transition: background-size 1.1s cubic-bezier(.2, .7, .2, 1); }
+.js mark.key:not(.is-on) { background-size: 0% 44%; }
+@media (prefers-reduced-motion: reduce) { mark.key { transition: none; } .js mark.key:not(.is-on) { background-size: 100% 44%; } }

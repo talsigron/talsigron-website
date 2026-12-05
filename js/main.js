@@ -875,6 +875,74 @@
     lastY = y;
   }, { passive: true });
 
+  // Reading frame: a thin terracotta line runs around the screen as the page is read and closes at the bottom.
+  // It starts at the top right and goes left, the way Hebrew is read. Phones get round corners a little wider than the screen's own,
+  // so the glass does not hide the line in the corners; desktop gets a slight one.
+  (function () {
+    const NS = "http://www.w3.org/2000/svg";
+    const box = document.createElement("div");
+    box.className = "read-frame";
+    box.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS(NS, "svg");
+    const path = document.createElementNS(NS, "path");
+    svg.appendChild(path);
+    box.appendChild(svg);
+    document.body.appendChild(box);
+    const coarse = window.matchMedia("(pointer: coarse)");
+    const doc = document.scrollingElement || document.documentElement;
+    let len = 0, raf = 0;
+    function shape() {
+      const W = box.clientWidth, H = box.clientHeight;
+      if (!W || !H) return;
+      const sw = parseFloat(getComputedStyle(box).getPropertyValue("--rf-w")) || 3;
+      const i = sw / 2;
+      const cr = parseFloat(getComputedStyle(box).getPropertyValue("--rf-r")) || (coarse.matches ? 64 : 10);
+      const r = Math.max(0, Math.min(cr, (W - 2 * i) / 2, (H - 2 * i) / 2));
+      const x0 = i, x1 = W - i, y0 = i, y1 = H - i;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      path.setAttribute("d",
+        "M" + (x1 - r) + " " + y0 + "H" + (x0 + r) + "A" + r + " " + r + " 0 0 0 " + x0 + " " + (y0 + r) +
+        "V" + (y1 - r) + "A" + r + " " + r + " 0 0 0 " + (x0 + r) + " " + y1 +
+        "H" + (x1 - r) + "A" + r + " " + r + " 0 0 0 " + x1 + " " + (y1 - r) +
+        "V" + (y0 + r) + "A" + r + " " + r + " 0 0 0 " + (x1 - r) + " " + y0);
+      len = 2 * (x1 - x0 - 2 * r) + 2 * (y1 - y0 - 2 * r) + 2 * Math.PI * r;
+      path.style.strokeDasharray = len + " " + len;
+      draw();
+    }
+    function draw() {
+      raf = 0;
+      const max = doc.scrollHeight - window.innerHeight;
+      box.classList.toggle("is-off", max < 120);
+      let p = max > 0 ? window.scrollY / max : 0;
+      if (max - window.scrollY < 2) p = 1;
+      p = Math.min(1, Math.max(0, p));
+      path.style.strokeDashoffset = String(len * (1 - p));
+    }
+    const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", shape, { passive: true });
+    if (window.ResizeObserver) {
+      new ResizeObserver(shape).observe(box);
+      new ResizeObserver(ask).observe(document.body);
+    }
+    if (coarse.addEventListener) coarse.addEventListener("change", shape);
+    window.addEventListener("load", shape);
+    shape();
+  })();
+
+  // Articles: one key sentence gets a soft marker that draws in once, when it comes into view
+  (function () {
+    const marks = $$("mark.key");
+    if (!marks.length) return;
+    if (!("IntersectionObserver" in window)) { marks.forEach((m) => m.classList.add("is-on")); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-on"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -18% 0px", threshold: 0.6 });
+    marks.forEach((m) => io.observe(m));
+  })();
+
   document.addEventListener("DOMContentLoaded", () => {
     if ($("#contactForm")) window.initContactForm("contactForm");
   });
