@@ -26,6 +26,14 @@
   <url><loc>https://www.talsigron.co.il/article-narration.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.talsigron.co.il/article-shoot-and-forget.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.talsigron.co.il/article-social-formats.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.talsigron.co.il/tools.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-message.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-scenarios.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-brief.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-resident.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-camera.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-sync.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.talsigron.co.il/tool-calendar.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.talsigron.co.il/contact.html</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.talsigron.co.il/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.talsigron.co.il/accessibility.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
