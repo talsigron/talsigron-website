@@ -13,8 +13,7 @@
   // Scrolling scales the sheet around the middle of the first letter's stroke until the film fills the screen.
   const cine = $(".cine");
   if (cine && motion) {
-    const NS = "http://www.w3.org/2000/svg";
-    const mask = $(".cine-mask", cine), svg = $("svg", mask), cut = $("text", svg);
+    const mask = $(".cine-mask", cine), svg = $("svg", mask), cut = $("text", svg), cutBox = cut.parentNode;
     cine.classList.add("is-live");
     const LINES = ["ואז", "מצלמים."];
     const layout = () => {
@@ -24,17 +23,22 @@
       $$("rect", svg).forEach((r) => { r.setAttribute("width", W); r.setAttribute("height", H); });
       const two = W < 900;
       const lines = two ? LINES : [LINES.join(" ")];
-      cut.textContent = "";
-      lines.forEach((t) => { const s = document.createElementNS(NS, "tspan"); s.textContent = t; cut.appendChild(s); });
+      // one <text> per line, never <tspan>s inside one <text>: Safari (iPhone) runs the bidi of all
+      // the tspans together and scrambles the letters between the lines ("מצל" / "ואזמים.")
+      $$("text", cutBox).forEach((t) => { if (t !== cut) t.remove(); });
+      const texts = lines.map((t, i) => {
+        const el = i ? cut.cloneNode(false) : cut;
+        el.textContent = t;
+        if (i) cutBox.appendChild(el);
+        return el;
+      });
       // fit: widest line ≈ 88% of the width, and the block no taller than ~62% of the screen
       let F = 100;
-      cut.setAttribute("font-size", F);
-      const spans = $$("tspan", cut);
-      const widest = Math.max(...spans.map((s) => s.getComputedTextLength())) || 1;
+      texts.forEach((t) => t.setAttribute("font-size", F));
+      const widest = Math.max(...texts.map((t) => t.getComputedTextLength())) || 1;
       F = Math.min(F * (W * (two ? 0.9 : 0.86)) / widest, (H * 0.62) / (lines.length * 0.9));
-      cut.setAttribute("font-size", F);
       const gap = F * 0.9, y0 = H / 2 - ((lines.length - 1) * gap) / 2 + F * 0.36;
-      spans.forEach((s, i) => { s.setAttribute("x", W / 2); s.setAttribute("y", y0 + i * gap); });
+      texts.forEach((t, i) => { t.setAttribute("font-size", F); t.setAttribute("x", W / 2); t.setAttribute("y", y0 + i * gap); });
       aim(F, y0);
     };
     // the zoom must land inside ink, not in the paper between letters: draw the first letter (ו)
