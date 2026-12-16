@@ -21,6 +21,7 @@
   ],
   "redirects": [
     { "source": "/workshops.html", "destination": "/", "permanent": true },
-    { "source": "/articles.html", "destination": "/magazine.html", "permanent": true }
+    { "source": "/articles.html", "destination": "/magazine.html", "permanent": true },
+    { "source": "/v/:code([a-z0-9]{10})", "destination": "https://tal-review.talsigronuzan.workers.dev/v/:code", "permanent": false }
   ]
 }
